@@ -283,30 +283,15 @@
       <p>Browse available products and contact our team for prices and availability.</p>
     </div>
 
-    
-<div class="catalogue-tools">
-  <input id="catalogueSearch" type="search"
-    placeholder="Search product or part number...">
+    <div class="catalogue-tools">
+      <input id="catalogueSearch" type="search" placeholder="Search product or part number...">
+      <select id="catalogueBrand"><option value="">All truck brands</option></select>
+      <select id="catalogueCategory"><option value="">All categories</option></select>
+    </div>
 
-  <select id="catalogueBrand">
-    <option value="">All truck brands</option>
-  </select>
-
-  <select id="catalogueCategory">
-    <option value="">All categories</option>
-  </select>
-
-  <select id="catalogueSort">
-    <option value="name_asc">Name: A to Z</option>
-    <option value="name_desc">Name: Z to A</option>
-    <option value="price_asc">Price: Low to High</option>
-    <option value="price_desc">Price: High to Low</option>
-  </select>
-
-  <button type="button" class="btn btn-red"
-    id="clearCatalogueFilters">Clear Filters</button>
-</div>
-
+    <p id="catalogueStatus">Loading products...</p>
+    <div id="liveProductGrid" class="category-grid"></div>
+  </div>
 </section>
 
 
@@ -461,11 +446,7 @@
   const search = document.getElementById("catalogueSearch");
   const brandFilter = document.getElementById("catalogueBrand");
   const categoryFilter = document.getElementById("catalogueCategory");
-  const sortFilter = document.getElementById("catalogueSort");
-  const clearFiltersButton = document.getElementById("clearCatalogueFilters");
-  const sortFilter = document.getElementById("catalogueSort");
-  const clearFiltersButton = document.getElementById("clearCatalogueFilters");
-  
+
   let products = [];
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -519,57 +500,115 @@ function renderFeatured() {
   featuredGrid.innerHTML = featured.map(productCard).join("");
 }
 
-
-  
 function render() {
   const q = search.value.trim().toLowerCase();
   const brand = brandFilter.value;
   const category = categoryFilter.value;
-  const sort = sortFilter.value;
 
-  let filtered = products.filter(p =>
-    (!q || [p.name, p.part_number, p.brand, p.category]
+  const filtered = products.filter(p =>
+    (!q || [p.name,p.part_number,p.brand,p.category]
       .some(v => String(v || "").toLowerCase().includes(q))) &&
     (!brand || p.brand === brand) &&
     (!category || p.category === category)
   );
 
-  filtered.sort((a, b) => {
-    if (sort === "name_asc") {
-      return String(a.name || "").localeCompare(String(b.name || ""));
-    }
-
-    if (sort === "name_desc") {
-      return String(b.name || "").localeCompare(String(a.name || ""));
-    }
-
-    if (sort === "price_asc" || sort === "price_desc") {
-      const aHasPrice = a.show_price && a.price !== null;
-      const bHasPrice = b.show_price && b.price !== null;
-
-      if (!aHasPrice && !bHasPrice) return 0;
-      if (!aHasPrice) return 1;
-      if (!bHasPrice) return -1;
-
-      return sort === "price_asc"
-        ? Number(a.price) - Number(b.price)
-        : Number(b.price) - Number(a.price);
-    }
-
-    return 0;
-  });
-
-  status.textContent = filtered.length
-    ? filtered.length + " products found."
-    : "No matching products found. Try changing your search or filters.";
+  status.textContent = filtered.length + " products found.";
 
   grid.innerHTML = filtered.length
     ? filtered.map(productCard).join("")
-    : "<p>No matching products. Please try another search or clear your filters.</p>";
+    : "<p>No matching products found.</p>";
 
   renderFeatured();
-}
+  }
+  try {
+    const { data, error } = await db
+      .from("tts_public_products")
+      .select("*")
+      .order("name");
 
+    if (error) throw error;
+
+    products = data || [];
+
+  
+const enquiryProduct = document.getElementById("enquiryProduct");
+const enquiryForm = document.getElementById("customerEnquiryForm");
+const enquiryMessage = document.getElementById("enquiryFormMessage");
+const submitButton = document.getElementById("submitEnquiry");
+
+products.forEach(p => {
+  enquiryProduct.add(new Option(
+    p.name + (p.part_number ? " (" + p.part_number + ")" : ""),
+    p.id
+  ));
+});
+
+enquiryForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+  enquiryMessage.textContent = "";
+
+  try {
+    const { error } = await db.from("tts_enquiries").insert({
+      customer_name: document.getElementById("enquiryName").value.trim(),
+      phone: document.getElementById("enquiryPhone").value.trim(),
+      email: document.getElementById("enquiryEmail").value.trim() || null,
+      product_id: enquiryProduct.value || null,
+      message: document.getElementById("enquiryMessage").value.trim() || null,
+      status: "new"
+    });
+
+    if (error) throw error;
+
+    enquiryMessage.textContent =
+      "Thank you! Your enquiry has been submitted successfully.";
+
+    enquiryForm.reset();
+
+  } catch (error) {
+    console.error("Enquiry submission error:", error);
+    enquiryMessage.textContent =
+      "Sorry, we could not submit your enquiry. Please try again or contact us on WhatsApp.";
+} finally {
+  enquirySubmitting = false;
+  submitButton.disabled = false;
+  submitButton.textContent = "Submit Enquiry";
+}
+});
+
+
+    [...new Set(products.map(p => p.brand).filter(Boolean))]
+      .sort().forEach(v => brandFilter.add(new Option(v, v)));
+
+    [...new Set(products.map(p => p.category).filter(Boolean))]
+      .sort().forEach(v => categoryFilter.add(new Option(v, v)));
+
+    render();
+  } catch (error) {
+    status.textContent = "Could not load products. Please try again later.";
+    console.error("Catalogue error:", error);
+  }
+
+  search.addEventListener("input", render);
+  brandFilter.addEventListener("change", render);
+  categoryFilter.addEventListener("change", render);
+})();
+</script>
+<div class="product-modal" id="productModal">
+  <div class="product-modal-content" role="dialog"
+       aria-modal="true" aria-label="Product details">
+    <button class="product-modal-close" id="closeProductModal"
+            aria-label="Close">&times;</button>
+    <div id="productModalDetails"></div>
+  </div>
+</div>
+  <script>
+(function () {
+  const modal = document.getElementById("productModal");
+  const details = document.getElementById("productModalDetails");
+  const close = document.getElementById("closeProductModal");
 
   function openProduct(card) {
     details.innerHTML = card.innerHTML;
@@ -607,43 +646,10 @@ function render() {
     if (event.target === modal) closeProduct();
   });
 
-  
   document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") closeProduct();
   });
-
-  search.addEventListener("input", render);
-  brandFilter.addEventListener("change", render);
-  categoryFilter.addEventListener("change", render);
-  sortFilter.addEventListener("change", render);
-
-  clearFiltersButton.addEventListener("click", function() {
-    search.value = "";
-    brandFilter.value = "";
-    categoryFilter.value = "";
-    sortFilter.value = "name_asc";
-    render();
-      search.addEventListener("input", render);
-  brandFilter.addEventListener("change", render);
-  categoryFilter.addEventListener("change", render);
-
-  if (sortFilter) {
-    sortFilter.addEventListener("change", render);
-  }
-
-  if (clearFiltersButton) {
-    clearFiltersButton.addEventListener("click", function() {
-      search.value = "";
-      brandFilter.value = "";
-      categoryFilter.value = "";
-      if (sortFilter) sortFilter.value = "name_asc";
-      render();
-    });
-        }
-  });
 })();
-
-
   </script>
 </body>
 </html>
