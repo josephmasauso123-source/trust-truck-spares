@@ -326,6 +326,45 @@
     </section>
   </main>
 
+<section id="customer-enquiry" class="soft">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">CUSTOMER SUPPORT</div>
+      <h2 class="section-title">Send Us an Enquiry</h2>
+      <p>Tell us what truck spare parts you need. Our team will get back to you.</p>
+    </div>
+
+    <form id="customerEnquiryForm" class="contact-form">
+      <label for="enquiryName">Full Name *</label>
+      <input id="enquiryName" type="text" maxlength="100"
+        required placeholder="Your full name">
+
+      <label for="enquiryPhone">Phone Number *</label>
+      <input id="enquiryPhone" type="tel" maxlength="30"
+        required placeholder="+260...">
+
+      <label for="enquiryEmail">Email Address</label>
+      <input id="enquiryEmail" type="email" maxlength="254"
+        placeholder="Your email address">
+
+      <label for="enquiryProduct">Product (Optional)</label>
+      <select id="enquiryProduct">
+        <option value="">General Enquiry / No Specific Product</option>
+      </select>
+
+      <label for="enquiryMessage">Your Message</label>
+      <textarea id="enquiryMessage" maxlength="2000"
+        rows="5" placeholder="Describe the parts you need..."></textarea>
+
+      <button type="submit" class="btn btn-red" id="submitEnquiry">
+        Submit Enquiry
+      </button>
+
+      <p id="enquiryFormMessage" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
   <footer>
     <div class="container">
       <div class="footer-grid">
@@ -456,6 +495,55 @@ function render() {
     if (error) throw error;
 
     products = data || [];
+
+  
+const enquiryProduct = document.getElementById("enquiryProduct");
+const enquiryForm = document.getElementById("customerEnquiryForm");
+const enquiryMessage = document.getElementById("enquiryFormMessage");
+const submitButton = document.getElementById("submitEnquiry");
+
+products.forEach(p => {
+  enquiryProduct.add(new Option(
+    p.name + (p.part_number ? " (" + p.part_number + ")" : ""),
+    p.id
+  ));
+});
+
+enquiryForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+  enquiryMessage.textContent = "";
+
+  try {
+    const { error } = await db.from("tts_enquiries").insert({
+      customer_name: document.getElementById("enquiryName").value.trim(),
+      phone: document.getElementById("enquiryPhone").value.trim(),
+      email: document.getElementById("enquiryEmail").value.trim() || null,
+      product_id: enquiryProduct.value || null,
+      message: document.getElementById("enquiryMessage").value.trim() || null,
+      status: "new"
+    });
+
+    if (error) throw error;
+
+    enquiryMessage.textContent =
+      "Thank you! Your enquiry has been submitted successfully.";
+
+    enquiryForm.reset();
+
+  } catch (error) {
+    console.error("Enquiry submission error:", error);
+    enquiryMessage.textContent =
+      "Sorry, we could not submit your enquiry. Please try again or contact us on WhatsApp.";
+} finally {
+  enquirySubmitting = false;
+  submitButton.disabled = false;
+  submitButton.textContent = "Submit Enquiry";
+}
+});
+
 
     [...new Set(products.map(p => p.brand).filter(Boolean))]
       .sort().forEach(v => brandFilter.add(new Option(v, v)));
