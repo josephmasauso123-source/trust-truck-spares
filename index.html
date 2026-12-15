@@ -86,11 +86,16 @@
     .contact-band h2 { font-size: clamp(25px,3vw,36px); line-height: 1.15; margin: 0 0 8px; }
     .contact-band p { margin: 0; color: #dce6ff; }
     footer { background: #0c1d42; color: #dce5fb; padding: 48px 0 22px; }
-    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 35px; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr .9fr; gap: 28px; }
     footer h3 { color: white; margin: 0 0 13px; font-size: 16px; }
     footer p, footer a { color: #c0cce5; font-size: 14px; }
     footer a:hover { color: white; }
     .copyright { border-top: 1px solid rgba(255,255,255,.13); margin-top: 35px; padding-top: 18px; font-size: 12px; color: #9eafd1; }
+    .admin-portal { border-left: 1px solid rgba(255,255,255,.14); padding-left: 22px; }
+    .admin-portal p { margin: 0 0 12px; }
+    .admin-login-link { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 800; font-size: 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 10px 15px; transition: .2s; }
+    .admin-login-link:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+    .admin-login-link:focus-visible { outline: 3px solid #ffb9bb; outline-offset: 3px; }
     .whatsapp { position: fixed; right: 18px; bottom: 18px; z-index: 30; background: #168b58; color: white; border-radius: 999px; padding: 14px 18px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,.2); font-size: 14px; }
     @media (max-width: 800px) {
       .links { display: none; position: absolute; top: 81px; left: 0; right: 0; padding: 18px 22px 22px; background: white; border-bottom: 1px solid var(--line); flex-direction: column; align-items: stretch; gap: 16px; }
@@ -103,7 +108,7 @@
       .category-grid { grid-template-columns: repeat(2,1fr); }
       .about-grid { grid-template-columns: 1fr; gap: 28px; }
       .about-art { min-height: 260px; }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }\n      .admin-portal { border-left: 0; padding-left: 0; }
       .contact-band { align-items: flex-start; flex-direction: column; }
     }
     @media (max-width: 520px) {
@@ -247,6 +252,11 @@
         <div><h3>TRUST TRUCK SPARES</h3><p>Reliable Parts. Trusted Performance.<br>Quality heavy-duty truck spare parts in Lusaka, Zambia.</p></div>
         <div><h3>Contact</h3><p>Phone / WhatsApp: <a href="tel:+260978616468">+260 97 861 6468</a><br>Email: <a href="mailto:trustspares@live.com">trustspares@live.com</a></p></div>
         <div><h3>Visit Us</h3><p>Plot 8486, Lumumba Road<br>Lusaka, Zambia</p></div>
+        <div class="admin-portal">
+          <h3>Business Portal</h3>
+          <p>Authorised staff can manage the product catalogue and customer enquiries.</p>
+          <a class="admin-login-link" href="admin.html" aria-label="Open Trust Truck Spares administrator login">Admin Login <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <div class="copyright">© <span id="year"></span> Trust Truck Spares. All rights reserved.</div>
     </div>
