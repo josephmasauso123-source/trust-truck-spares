@@ -69,7 +69,17 @@
     .category-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
     .category { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 25px; box-shadow: 0 8px 24px rgba(18,39,83,.045); min-height: 190px; }
 
-    .category-photo { width: calc(100% + 50px); height: 150px; object-fit: cover; display: block; margin: -25px -25px 20px; border-radius: var(--radius) var(--radius) 0 0; background: #edf1f7; }
+    .category-photo {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    background: #ffffff;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    }
     .category .number { color: var(--red); font-weight: 900; font-size: 12px; letter-spacing: 1px; }
     .category h3 { margin: 12px 0 7px; color: var(--blue-dark); font-size: 20px; }
     .category p { color: var(--muted); font-size: 14px; margin: 0; }

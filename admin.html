@@ -179,6 +179,12 @@ Display price publicly
 <br><br>
 
 <label>
+<input type="checkbox" id="productFeatured" style="width:auto;margin-right:7px">
+Feature this product on the homepage
+</label>
+<br><br>  
+  
+<label>
 <input type="checkbox" id="productActive" checked style="width:auto;margin-right:7px">
 Product is active
 </label>
@@ -541,7 +547,9 @@ $("productBrand").value=p.brand_id || ""; $("productCategory").value=p.category_
 $("productPartNumber").value=p.part_number || ""; $("productPrice").value=p.price ?? "";
 $("productDescription").value=p.description || ""; $("productAvailability").value =
     product.availability || "contact_for_availability";
-$("showPrice").checked=!!p.show_price; $("productActive").checked=!!p.is_active;
+$("showPrice").checked=!!p.show_price;
+$("productFeatured").checked=!!p.is_featured;
+$("productActive").checked=!!p.is_active;
 $("formTitle").textContent="Edit Product"; $("saveProductBtn").textContent="Update Product";
 $("productForm").scrollIntoView({behavior:"smooth"});
 }
@@ -638,6 +646,7 @@ part_number:$("productPartNumber").value.trim() || null,
 description:$("productDescription").value.trim() || null,
 price:priceText==="" ? null : Number(priceText),
 show_price:$("showPrice").checked,
+is_featured:$("productFeatured").checked,
 availability:$("productAvailability").value,
 image_url:imageUrl,
 is_active:$("productActive").checked
