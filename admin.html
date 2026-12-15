@@ -200,10 +200,21 @@ Product is active
 
 <section id="productsListSection" class="panel">
 <h3>Products Catalogue</h3>
+
 <div class="toolbar">
-<input id="productSearch" placeholder="Search products, brands or part numbers...">
-<button class="secondary" id="refreshProducts">Refresh</button>
+  <input id="enquirySearch" placeholder="Search customer, phone or email...">
+
+  <select id="enquiryStatusFilter">
+    <option value="all">All Statuses</option>
+    <option value="new">New</option>
+    <option value="contacted">Contacted</option>
+    <option value="quoted">Quoted</option>
+    <option value="completed">Completed</option>
+  </select>
+
+  <button class="secondary" id="refreshEnquiries">Refresh</button>
 </div>
+
 <div class="table-wrap">
 <table>
 <thead>
