@@ -159,10 +159,11 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <div class="grid2">
 <div>
 <label>Availability</label>
-<select id="productAvailability">
-<option value="In Stock">In Stock</option>
-<option value="Out of Stock">Out of Stock</option>
-<option value="On Order">On Order</option>
+<select id="productAvailability" required>
+  <option value="in_stock">In Stock</option>
+  <option value="on_order">On Order</option>
+  <option value="out_of_stock">Out of Stock</option>
+  <option value="contact_for_availability">Contact for Availability</option>
 </select>
 </div>
 <div>
@@ -538,7 +539,8 @@ const p = products.find(x => x.id===id); if(!p) return;
 $("productId").value=p.id; $("productName").value=p.name || "";
 $("productBrand").value=p.brand_id || ""; $("productCategory").value=p.category_id || "";
 $("productPartNumber").value=p.part_number || ""; $("productPrice").value=p.price ?? "";
-$("productDescription").value=p.description || ""; $("productAvailability").value=p.availability || "In Stock";
+$("productDescription").value=p.description || ""; $("productAvailability").value =
+    product.availability || "contact_for_availability";
 $("showPrice").checked=!!p.show_price; $("productActive").checked=!!p.is_active;
 $("formTitle").textContent="Edit Product"; $("saveProductBtn").textContent="Update Product";
 $("productForm").scrollIntoView({behavior:"smooth"});
