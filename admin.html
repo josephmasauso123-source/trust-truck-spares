@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trust Truck Spares | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+--navy:#102b46;
+--blue:#174d78;
+--red:#d92732;
+--bg:#f3f6f9;
+--white:#fff;
+--text:#243447;
+--muted:#718096;
+--border:#dce3eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:bold}
+.primary{background:var(--blue);color:white}
+.danger{background:var(--red);color:white}
+.secondary{background:#e7edf3;color:var(--navy)}
+.topbar{background:var(--navy);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topbar h2{margin:0;font-size:19px}
+.topbar small{color:#c7d5e3}
+.container{max-width:1200px;margin:auto;padding:20px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:white;padding:28px;border-radius:13px;width:100%;max-width:420px;box-shadow:0 5px 25px #102b4615}
+.login-card h1{color:var(--navy);margin-top:0}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:7px;background:white;margin:6px 0 14px}
+textarea{min-height:85px;resize:vertical}
+label{font-weight:bold;font-size:13px;color:var(--navy)}
+.hidden{display:none!important}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.nav button{background:white;color:var(--navy);border:1px solid var(--border)}
+.nav button.active{background:var(--blue);color:white}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{background:white;padding:18px;border-radius:10px;border:1px solid var(--border)}
+.stat strong{font-size:27px;color:var(--navy);display:block;margin-top:8px}
+.panel{background:white;border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:18px}
+.panel h3{margin-top:0;color:var(--navy)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input{flex:1;min-width:180px;margin:0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:13px}
+th{background:#f4f7fa;color:var(--navy)}
+td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:7px 9px;font-size:12px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#e7edf3;font-size:11px}
+.success{color:#087443}
+.error{color:#c5222b}
+.message{padding:12px;border-radius:7px;margin:12px 0;background:#e8f1fa;font-size:13px;white-space:pre-wrap}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap}
+#productForm{scroll-margin-top:15px}
+@media(max-width:650px){
+.container{padding:12px}
+.cards{grid-template-columns:1fr 1fr}
+.grid2{grid-template-columns:1fr}
+.topbar{align-items:flex-start}
+.topbar h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<section id="loginScreen" class="login-wrap">
+<div class="login-card">
+<h1>Trust Truck Spares</h1>
+<p>Administrator Login</p>
+<form id="loginForm">
+<label>Email address</label>
+<input type="email" id="loginEmail" required autocomplete="username">
+<label>Password</label>
+<input type="password" id="loginPassword" required autocomplete="current-password">
+<button class="primary" style="width:100%" type="submit">Sign In</button>
+</form>
+<div id="loginMessage"></div>
+</div>
+</section>
+
+<div id="dashboard" class="hidden">
+<header class="topbar">
+<div>
+<h2>TRUST TRUCK SPARES</h2>
+<small>Administration Panel</small>
+</div>
+<button class="danger" id="logoutBtn">Sign Out</button>
+</header>
+
+<main class="container">
+<div id="globalMessage"></div>
+<nav class="nav">
+<button class="active" data-page="overview">Overview</button>
+<button data-page="products">Products</button>
+<button data-page="brands">Brands</button>
+<button data-page="categories">Categories</button>
+<button data-page="enquiries">Enquiries</button>
+</nav>
+
+<section id="overviewPage">
+<h2>Dashboard Overview</h2>
+<div class="cards">
+<div class="stat">Total Products<strong id="statProducts">0</strong></div>
+<div class="stat">Active Products<strong id="statActive">0</strong></div>
+<div class="stat">Customer Enquiries<strong id="statEnquiries">0</strong></div>
+</div>
+<div class="panel">
+<h3>Welcome to your administration dashboard</h3>
+<p>Manage your truck spare parts catalogue and respond to customer enquiries from one place.</p>
+<button class="primary" onclick="showPage('products')">Manage Products</button>
+<button class="secondary" onclick="showPage('enquiries')">View Enquiries</button>
+</div>
+</section>
+
+<section id="productsPage" class="hidden">
+<h2>Product Management</h2>
+
+<div class="panel" id="productForm">
+<h3 id="formTitle">Add New Product</h3>
+<form id="saveProductForm">
+<input type="hidden" id="productId">
+
+<label>Product name *</label>
+<input id="productName" required placeholder="e.g. Heavy Duty Brake Drum">
+
+<div class="grid2">
+<div>
+<label>Truck brand *</label>
+<select id="productBrand" required></select>
+</div>
+<div>
+<label>Category *</label>
+<select id="productCategory" required></select>
+</div>
+</div>
+
+<div class="grid2">
+<div>
+<label>Part number / SKU</label>
+<input id="productPartNumber" placeholder="Part number">
+</div>
+<div>
+<label>Price (ZMW)</label>
+<input id="productPrice" type="number" min="0" step="0.01" placeholder="0.00">
+</div>
+</div>
+
+<label>Description</label>
+<textarea id="productDescription" placeholder="Describe the product..."></textarea>
+
+<div class="grid2">
+<div>
+<label>Availability</label>
+<select id="productAvailability">
+<option value="In Stock">In Stock</option>
+<option value="Out of Stock">Out of Stock</option>
+<option value="On Order">On Order</option>
+</select>
+</div>
+<div>
+<label>Product image (JPG, PNG or WebP, max 5 MB)</label>
+<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+</div>
+</div>
+
+<label>
+<input type="checkbox" id="showPrice" style="width:auto;margin-right:7px">
+Display price publicly
+</label>
+<br><br>
+
+<label>
+<input type="checkbox" id="productActive" checked style="width:auto;margin-right:7px">
+Product is active
+</label>
+<br><br>
+
+<div class="form-actions">
+<button class="primary" type="submit" id="saveProductBtn">Save Product</button>
+<button class="secondary" type="button" id="cancelEditBtn">Clear Form</button>
+</div>
+</form>
+</div>
+
+
+<section id="productsListSection" class="panel">
+<h3>Products Catalogue</h3>
+<div class="toolbar">
+<input id="productSearch" placeholder="Search products, brands or part numbers...">
+<button class="secondary" id="refreshProducts">Refresh</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Product</th>
+<th>Brand</th>
+<th>Price</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="productsTable"></tbody>
+</table>
+</div>
+</section>
+</section>
+
+<section id="brandsPage" class="hidden">
+<h2>Brand Management</h2>
+<div class="panel">
+<h3 id="brandFormTitle">Add Truck Brand</h3>
+<form id="brandForm">
+<input type="hidden" id="brandId">
+<label>Brand name *</label>
+<input id="brandName" required placeholder="e.g. Mercedes-Benz">
+<div class="form-actions">
+<button class="primary" type="submit" id="saveBrandBtn">Save Brand</button>
+<button class="secondary" type="button" id="clearBrandBtn">Clear</button>
+</div>
+</form>
+</div>
+<div class="panel">
+<div class="toolbar">
+<input id="brandSearch" placeholder="Search brands...">
+<button class="secondary" id="refreshBrands" type="button">Refresh</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Brand</th><th>Actions</th></tr></thead><tbody id="brandsTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="categoriesPage" class="hidden">
+<h2>Category Management</h2>
+<div class="panel">
+<h3 id="categoryFormTitle">Add Product Category</h3>
+<form id="categoryForm">
+<input type="hidden" id="categoryId">
+<label>Category name *</label>
+<input id="categoryName" required placeholder="e.g. Engine Assembly">
+<div class="form-actions">
+<button class="primary" type="submit" id="saveCategoryBtn">Save Category</button>
+<button class="secondary" type="button" id="clearCategoryBtn">Clear</button>
+</div>
+</form>
+</div>
+<div class="panel">
+<div class="toolbar">
+<input id="categorySearch" placeholder="Search categories...">
+<button class="secondary" id="refreshCategories" type="button">Refresh</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Actions</th></tr></thead><tbody id="categoriesTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="enquiriesPage" class="hidden">
+<h2>Customer Enquiries</h2>
+<div class="panel">
+<div class="toolbar">
+<input id="enquirySearch" placeholder="Search customer, phone or email...">
+<button class="secondary" id="refreshEnquiries">Refresh</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Customer</th>
+<th>Contact</th>
+<th>Message</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="enquiriesTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://unnngjgvortrldpdzfdk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: window.localStorage,
+            storageKey: "tts_admin_auth"
+        }
+    }
+);
+
+let products = [];
+let brands = [];
+let categories = [];
+let enquiries = [];
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+function escapeHTML(value) {
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
+}
+
+function notify(message,error=false) {
+$("globalMessage").innerHTML =
+`<div class="message ${error ? "error" : "success"}">${escapeHTML(message)}</div>`;
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function loginNotify(message,error=false) {
+$("loginMessage").innerHTML =
+`<div class="message ${error ? "error" : "success"}">${escapeHTML(message)}</div>`;
+}
+
+document.querySelectorAll(".nav button").forEach(button => {
+button.addEventListener("click",() => showPage(button.dataset.page));
+});
+
+function showPage(page) {
+["overview","products","brands","categories","enquiries"].forEach(name => {
+$(name+"Page").classList.toggle("hidden",name!==page);
+});
+
+document.querySelectorAll(".nav button").forEach(button => {
+button.classList.toggle("active",button.dataset.page===page);
+});
+
+if(page==="products") { loadBrandsAndCategories().then(loadProducts); }
+if(page==="brands") loadBrands();
+if(page==="categories") loadCategories();
+if(page==="enquiries") loadEnquiries();
+}
+</script>
+<script>
+
+async function checkAdmin() {
+const {data,error} = await db.rpc("tts_is_admin");
+
+if(error) throw error;
+
+if(data !== true) {
+throw new Error(
+"This account is not registered as a Trust Truck Spares administrator."
+);
+}
+}
+
+async function enterDashboard() {
+const {data:{user},error} = await db.auth.getUser();
+
+if(error || !user) {
+throw new Error("Please sign in again.");
+}
+
+currentUser = user;
+
+await checkAdmin();
+
+$("loginScreen").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+
+await loadBrandsAndCategories();
+await loadProducts();
+await loadEnquiries();
+await loadStats();
+}
+
+$("loginForm").addEventListener("submit",async event => {
+event.preventDefault();
+
+const button = event.submitter;
+button.disabled = true;
+
+loginNotify("Signing in...");
+
+try {
+const {error} = await db.auth.signInWithPassword({
+email:$("loginEmail").value.trim(),
+password:$("loginPassword").value
+});
+
+if(error) throw error;
+
+await enterDashboard();
+
+} catch(error) {
+await db.auth.signOut();
+loginNotify(error.message || "Login failed.",true);
+
+} finally {
+button.disabled = false;
+}
+});
+
+$("logoutBtn").addEventListener("click",async () => {
+await db.auth.signOut();
+
+currentUser = null;
+
+$("dashboard").classList.add("hidden");
+$("loginScreen").classList.remove("hidden");
+$("loginPassword").value = "";
+
+loginNotify("You have signed out.");
+});
+
+async function loadBrandsAndCategories() {
+const [brandResult,categoryResult] = await Promise.all([
+db.from("tts_brands").select("*").order("name"),
+db.from("tts_categories").select("*").order("name")
+]);
+
+if(brandResult.error) throw brandResult.error;
+if(categoryResult.error) throw categoryResult.error;
+
+brands = brandResult.data || [];
+categories = categoryResult.data || [];
+
+$("productBrand").innerHTML =
+'<option value="">Select brand</option>' +
+brands.map(item =>
+`<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
+).join("");
+
+$("productCategory").innerHTML =
+'<option value="">Select category</option>' +
+categories.map(item =>
+`<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
+).join("");
+}
+
+async function restoreSession() {
+const {data:{session}} = await db.auth.getSession();
+
+if(!session) return;
+
+try {
+await enterDashboard();
+
+} catch(error) {
+await db.auth.signOut();
+$("loginScreen").classList.remove("hidden");
+loginNotify(error.message,true);
+}
+}
+
+restoreSession();
+
+  </script>
+
+  
+<script>
+async function loadProducts() {
+    try {
+        const { data: userData, error: userError } = await db.auth.getUser();
+
+        if (userError || !userData.user) {
+            notify("SESSION ERROR: " + (userError?.message || "No authenticated user found."), true);
+            return;
+        }
+
+        const { data: adminCheck, error: adminError } = await db.rpc("tts_is_admin");
+
+        if (adminError) {
+            notify("ADMIN CHECK ERROR: " + adminError.message, true);
+            return;
+        }
+
+        if (adminCheck !== true) {
+            notify("ADMIN CHECK FAILED. Signed in as: " + userData.user.email, true);
+            return;
+        }
+
+        const { data, error } = await db
+            .from("tts_products")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            notify("PRODUCT QUERY ERROR: " + error.message, true);
+            return;
+        }
+
+        products = data || [];
+        renderProducts();
+        await loadStats();
+
+        notify("SUCCESS: Admin verified. Products loaded: " + products.length);
+
+    } catch (error) {
+        notify("DIAGNOSTIC ERROR: " + error.message, true);
+    }
+  }
+
+function renderProducts() {
+const query = $("productSearch")?.value?.toLowerCase() || "";
+const filtered = products.filter(p => {
+const brand = brands.find(b => b.id === p.brand_id)?.name || "";
+return [p.name,p.part_number,brand].some(v => String(v || "").toLowerCase().includes(query));
+});
+$("productsTable").innerHTML = filtered.length ? filtered.map(p => `
+<tr>
+<td>${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="">` : "—"}</td>
+<td><strong>${escapeHTML(p.name)}</strong><br><small>${escapeHTML(p.part_number || "")}</small></td>
+<td>${escapeHTML(brands.find(b => b.id===p.brand_id)?.name || "—")}</td>
+<td>${p.show_price && p.price != null ? "K"+Number(p.price).toFixed(2) : "Hidden"}</td>
+<td><span class="badge">${p.is_active ? "Active" : "Inactive"}</span></td>
+<td><div class="actions">
+<button class="secondary" onclick="editProduct('${p.id}')">Edit</button>
+<button class="secondary" onclick="toggleProduct('${p.id}')">${p.is_active ? "Deactivate" : "Activate"}</button>
+</div></td>
+</tr>`).join("") : '<tr><td colspan="6" class="empty">No products found.</td></tr>';
+}
+function editProduct(id) {
+const p = products.find(x => x.id===id); if(!p) return;
+$("productId").value=p.id; $("productName").value=p.name || "";
+$("productBrand").value=p.brand_id || ""; $("productCategory").value=p.category_id || "";
+$("productPartNumber").value=p.part_number || ""; $("productPrice").value=p.price ?? "";
+$("productDescription").value=p.description || ""; $("productAvailability").value=p.availability || "In Stock";
+$("showPrice").checked=!!p.show_price; $("productActive").checked=!!p.is_active;
+$("formTitle").textContent="Edit Product"; $("saveProductBtn").textContent="Update Product";
+$("productForm").scrollIntoView({behavior:"smooth"});
+}
+function resetProductForm() {
+$("saveProductForm").reset(); $("productId").value="";
+$("formTitle").textContent="Add New Product"; $("saveProductBtn").textContent="Save Product";
+}
+$("cancelEditBtn").addEventListener("click",resetProductForm);
+$("productSearch").addEventListener("input",renderProducts);
+$("refreshProducts").addEventListener("click",async()=>{await loadBrandsAndCategories();await loadProducts();});
+
+function makeSlug(value) {
+return value.toLowerCase().trim()
+.replace(/[^a-z0-9]+/g,"-")
+.replace(/^-|-$/g,"");
+}
+
+async function uploadProductImage(file) {
+if(!file) return null;
+
+const allowed = [
+"image/jpeg",
+"image/png",
+"image/webp"
+];
+
+if(!allowed.includes(file.type)) {
+throw new Error("Only JPG, PNG and WebP images are allowed.");
+}
+
+if(file.size > 5*1024*1024) {
+throw new Error("Image must not exceed 5 MB.");
+}
+
+const extension = file.type==="image/jpeg"
+? "jpg"
+: file.type.split("/")[1];
+
+const path = Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
+
+const {error} = await db.storage
+.from("tts-products")
+.upload(path,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+if(error) throw error;
+
+const {data} = db.storage
+.from("tts-products")
+.getPublicUrl(path);
+
+return data.publicUrl;
+}
+
+$("saveProductForm").addEventListener("submit",async event => {
+event.preventDefault();
+
+const button = $("saveProductBtn");
+button.disabled = true;
+button.textContent = "Saving...";
+
+try {
+const id = $("productId").value;
+const name = $("productName").value.trim();
+const priceText = $("productPrice").value;
+
+if(!name) throw new Error("Product name is required.");
+if(!$("productBrand").value) throw new Error("Select a truck brand.");
+if(!$("productCategory").value) throw new Error("Select a category.");
+
+if(priceText!=="" && Number(priceText)<0) {
+throw new Error("Price cannot be negative.");
+}
+
+let imageUrl = id
+? products.find(p => p.id===id)?.image_url || null
+: null;
+
+const file = $("productImage").files[0];
+
+if(file) {
+imageUrl = await uploadProductImage(file);
+}
+
+const payload = {
+name:name,
+slug:makeSlug(name),
+brand_id:$("productBrand").value,
+category_id:$("productCategory").value,
+part_number:$("productPartNumber").value.trim() || null,
+description:$("productDescription").value.trim() || null,
+price:priceText==="" ? null : Number(priceText),
+show_price:$("showPrice").checked,
+availability:$("productAvailability").value,
+image_url:imageUrl,
+is_active:$("productActive").checked
+};
+
+let result;
+
+if(id) {
+result = await db.from("tts_products")
+.update(payload).eq("id",id);
+} else {
+result = await db.from("tts_products")
+.insert(payload);
+}
+
+if(result.error) throw result.error;
+
+notify(id ? "Product updated successfully." : "Product added successfully.");
+
+resetProductForm();
+await loadProducts();
+
+} catch(error) {
+notify("Could not save product: "+error.message,true);
+
+} finally {
+button.disabled = false;
+button.textContent = $("productId").value
+? "Update Product"
+: "Save Product";
+}
+});
+
+async function toggleProduct(id) {
+const product = products.find(item => item.id===id);
+if(!product) return;
+
+const action = product.is_active ? "deactivate" : "activate";
+
+if(!confirm("Are you sure you want to "+action+" this product?")) {
+return;
+}
+
+const {error} = await db.from("tts_products")
+.update({is_active:!product.is_active})
+.eq("id",id);
+
+if(error) {
+notify("Product update failed: "+error.message,true);
+return;
+}
+
+notify("Product status updated.");
+await loadProducts();
+}
+</script>
+
+<script>
+async function loadBrands() {
+const {data,error}=await db.from("tts_brands").select("*").order("name");
+if(error){notify("Could not load brands: "+error.message,true);return;}
+brands=data||[]; renderBrands();
+await loadBrandsAndCategories();
+}
+function renderBrands(){
+const q=$("brandSearch").value.toLowerCase();
+const rows=brands.filter(x=>String(x.name||"").toLowerCase().includes(q));
+$("brandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editBrand('${x.id}')">Edit</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No brands found.</td></tr>';
+}
+function makeSlug(value){return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+function editBrand(id){const x=brands.find(b=>b.id===id);if(!x)return;$("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Truck Brand";$("saveBrandBtn").textContent="Update Brand";}
+function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Truck Brand";$("saveBrandBtn").textContent="Save Brand";}
+$("brandForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("brandId").value,name=$("brandName").value.trim();if(!name)return;const payload={name,slug:makeSlug(name)};const result=id?await db.from("tts_brands").update(payload).eq("id",id):await db.from("tts_brands").insert(payload);if(result.error){notify("Brand save failed: "+result.error.message,true);return;}notify("Brand saved.");clearBrandForm();await loadBrands();});
+$("clearBrandBtn").addEventListener("click",clearBrandForm);
+$("brandSearch").addEventListener("input",renderBrands);
+$("refreshBrands").addEventListener("click",loadBrands);
+
+async function loadCategories(){
+const {data,error}=await db.from("tts_categories").select("*").order("name");
+if(error){notify("Could not load categories: "+error.message,true);return;}
+categories=data||[];renderCategories();
+await loadBrandsAndCategories();
+}
+function renderCategories(){
+const q=$("categorySearch").value.toLowerCase();
+const rows=categories.filter(x=>String(x.name||"").toLowerCase().includes(q));
+$("categoriesTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editCategory('${x.id}')">Edit</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No categories found.</td></tr>';
+}
+function editCategory(id){const x=categories.find(c=>c.id===id);if(!x)return;$("categoryId").value=x.id;$("categoryName").value=x.name;$("categoryFormTitle").textContent="Edit Product Category";$("saveCategoryBtn").textContent="Update Category";}
+function clearCategoryForm(){$("categoryForm").reset();$("categoryId").value="";$("categoryFormTitle").textContent="Add Product Category";$("saveCategoryBtn").textContent="Save Category";}
+$("categoryForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("categoryId").value,name=$("categoryName").value.trim();if(!name)return;const payload={name,slug:makeSlug(name)};const result=id?await db.from("tts_categories").update(payload).eq("id",id):await db.from("tts_categories").insert(payload);if(result.error){notify("Category save failed: "+result.error.message,true);return;}notify("Category saved.");clearCategoryForm();await loadCategories();});
+$("clearCategoryBtn").addEventListener("click",clearCategoryForm);
+$("categorySearch").addEventListener("input",renderCategories);
+$("refreshCategories").addEventListener("click",loadCategories);
+
+async function loadEnquiries() {
+const {data,error} = await db
+.from("tts_enquiries")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error) {
+notify("Could not load enquiries: "+error.message,true);
+return;
+}
+
+enquiries = data || [];
+renderEnquiries();
+await loadStats();
+}
+
+function renderEnquiries() {
+const query = $("enquirySearch").value.toLowerCase();
+
+const filtered = enquiries.filter(item =>
+[
+item.customer_name,
+item.phone,
+item.email,
+item.message
+].some(value =>
+String(value || "").toLowerCase().includes(query)
+)
+);
+
+$("enquiriesTable").innerHTML = filtered.length
+? filtered.map(item => `
+<tr>
+<td>${item.created_at
+? new Date(item.created_at).toLocaleDateString()
+: ""}</td>
+<td>${escapeHTML(item.customer_name)}</td>
+<td>
+${escapeHTML(item.phone)}
+<br>
+${escapeHTML(item.email || "")}
+</td>
+<td>${escapeHTML(item.message)}</td>
+<td><span class="badge">${escapeHTML(item.status || "new")}</span></td>
+<td>
+<select onchange="updateEnquiryStatus('${item.id}',this.value)">
+<option value="">Change status</option>
+<option value="new">New</option>
+<option value="contacted">Contacted</option>
+<option value="resolved">Resolved</option>
+</select>
+</td>
+</tr>
+`).join("")
+: '<tr><td colspan="6" class="empty">No enquiries found.</td></tr>';
+}
+
+$("enquirySearch").addEventListener("input",renderEnquiries);
+$("refreshEnquiries").addEventListener("click",loadEnquiries);
+
+async function updateEnquiryStatus(id,status) {
+if(!status) return;
+
+const {error} = await db
+.from("tts_enquiries")
+.update({status:status})
+.eq("id",id);
+
+if(error) {
+notify("Could not update enquiry: "+error.message,true);
+return;
+}
+
+notify("Enquiry status updated.");
+await loadEnquiries();
+}
+
+async function loadStats() {
+const [
+{count:productCount},
+{count:activeCount},
+{count:enquiryCount}
+] = await Promise.all([
+db.from("tts_products").select("*",{count:"exact",head:true}),
+db.from("tts_products").select("*",{count:"exact",head:true}).eq("is_active",true),
+db.from("tts_enquiries").select("*",{count:"exact",head:true})
+]);
+
+$("statProducts").textContent = productCount ?? products.length;
+
+$("statActive").textContent = activeCount ??
+products.filter(p => p.is_active).length;
+
+$("statEnquiries").textContent = enquiryCount ?? enquiries.length;
+}
+</script>
+
+</body>
+</html>
