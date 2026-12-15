@@ -827,6 +827,181 @@ products.filter(p => p.is_active).length;
 $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
 }
 </script>
+<script>
+/* TRUST TRUCK SPARES: ACCOUNT SETTINGS + SAFE DELETION */
 
+(function () {
+  const nav = document.querySelector(".nav");
+
+  // Add Account Settings navigation
+  const accountButton = document.createElement("button");
+  accountButton.textContent = "Account Settings";
+  accountButton.dataset.page = "account";
+  nav.appendChild(accountButton);
+
+  // Add Account Settings page
+  const accountPage = document.createElement("section");
+  accountPage.id = "accountPage";
+  accountPage.className = "hidden";
+  accountPage.innerHTML = `
+    <h2>Account Settings</h2>
+    <div class="panel">
+      <h3>Change Login Email</h3>
+      <p>Current email: <strong id="accountCurrentEmail"></strong></p>
+      <label>New email address</label>
+      <input type="email" id="newAccountEmail" placeholder="New email">
+      <button class="primary" id="changeAccountEmail">Update Email</button>
+    </div>
+    <div class="panel">
+      <h3>Change Password</h3>
+      <label>New password</label>
+      <input type="password" id="newAccountPassword" minlength="8">
+      <label>Confirm new password</label>
+      <input type="password" id="confirmAccountPassword" minlength="8">
+      <button class="primary" id="changeAccountPassword">Update Password</button>
+    </div>
+    <div class="panel">
+      <h3>Password Recovery</h3>
+      <p>Send a password reset link to your current login email.</p>
+      <button class="secondary" id="sendAccountReset">Send Reset Email</button>
+    </div>
+  `;
+  document.querySelector("main.container").appendChild(accountPage);
+
+  const originalShowPage = showPage;
+  window.showPage = function(page) {
+    accountPage.classList.toggle("hidden", page !== "account");
+    originalShowPage(page);
+    if (page === "account") {
+      $("accountCurrentEmail").textContent = currentUser?.email || "";
+    }
+  };
+
+  accountButton.addEventListener("click", () => showPage("account"));
+
+  $("changeAccountEmail").addEventListener("click", async () => {
+    const email = $("newAccountEmail").value.trim();
+    if (!email) return notify("Enter your new email address.", true);
+
+    const { error } = await db.auth.updateUser({ email });
+    if (error) return notify("Email update failed: " + error.message, true);
+
+    notify("Email change requested. Check your inbox to confirm the new address.");
+    $("newAccountEmail").value = "";
+  });
+
+  $("changeAccountPassword").addEventListener("click", async () => {
+    const password = $("newAccountPassword").value;
+    const confirmPassword = $("confirmAccountPassword").value;
+
+    if (password.length < 8)
+      return notify("Use a password with at least 8 characters.", true);
+
+    if (password !== confirmPassword)
+      return notify("The passwords do not match.", true);
+
+    const { error } = await db.auth.updateUser({ password });
+    if (error) return notify("Password update failed: " + error.message, true);
+
+    notify("Password updated successfully.");
+    $("newAccountPassword").value = "";
+    $("confirmAccountPassword").value = "";
+  });
+
+  $("sendAccountReset").addEventListener("click", async () => {
+    const email = currentUser?.email;
+    if (!email) return notify("No signed-in email was found.", true);
+
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.href
+    });
+
+    if (error) return notify("Reset email failed: " + error.message, true);
+    notify("Password reset email sent to " + email);
+  });
+
+  // Add safe brand deletion
+  const oldRenderBrands = renderBrands;
+  window.renderBrands = function() {
+    oldRenderBrands();
+    document.querySelectorAll("#brandsTable tr").forEach(row => {
+      const name = row.cells[0]?.textContent;
+      const brand = brands.find(item => item.name === name);
+      if (!brand) return;
+
+      const actions = row.querySelector(".actions");
+      if (!actions || actions.querySelector(".delete-brand")) return;
+
+      const button = document.createElement("button");
+      button.className = "danger delete-brand";
+      button.textContent = "Delete";
+      button.onclick = () => deleteBrandSafely(brand.id);
+      actions.appendChild(button);
+    });
+  };
+
+  window.deleteBrandSafely = async function(id) {
+    const brand = brands.find(item => item.id === id);
+    if (!brand || !confirm("Delete brand " + brand.name + "?")) return;
+
+    const { count, error: checkError } = await db
+      .from("tts_products")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", id);
+
+    if (checkError) return notify(checkError.message, true);
+    if (count > 0)
+      return notify("Cannot delete this brand. Reassign its products first.", true);
+
+    const { error } = await db.from("tts_brands").delete().eq("id", id);
+    if (error) return notify("Brand deletion failed: " + error.message, true);
+
+    notify("Brand deleted.");
+    await loadBrands();
+  };
+
+  // Add safe category deletion
+  const oldRenderCategories = renderCategories;
+  window.renderCategories = function() {
+    oldRenderCategories();
+    document.querySelectorAll("#categoriesTable tr").forEach(row => {
+      const name = row.cells[0]?.textContent;
+      const category = categories.find(item => item.name === name);
+      if (!category) return;
+
+      const actions = row.querySelector(".actions");
+      if (!actions || actions.querySelector(".delete-category")) return;
+
+      const button = document.createElement("button");
+      button.className = "danger delete-category";
+      button.textContent = "Delete";
+      button.onclick = () => deleteCategorySafely(category.id);
+      actions.appendChild(button);
+    });
+  };
+
+  window.deleteCategorySafely = async function(id) {
+    const category = categories.find(item => item.id === id);
+    if (!category || !confirm("Delete category " + category.name + "?")) return;
+
+    const { count, error: checkError } = await db
+      .from("tts_products")
+      .select("id", { count: "exact", head: true })
+      .eq("category_id", id);
+
+    if (checkError) return notify(checkError.message, true);
+    if (count > 0)
+      return notify("Cannot delete this category. Reassign its products first.", true);
+
+    const { error } = await db.from("tts_categories").delete().eq("id", id);
+    if (error) return notify("Category deletion failed: " + error.message, true);
+
+    notify("Category deleted.");
+    await loadCategories();
+  };
+
+})();
+</script>
+  
 </body>
 </html>
