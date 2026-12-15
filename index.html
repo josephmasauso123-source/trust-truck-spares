@@ -197,23 +197,26 @@
       </div>
     </section>
 
-    <section class="soft" id="products">
-      <div class="container">
-        <div class="section-head">
-          <div class="kicker">Our collection</div>
-          <h2 class="section-title">Explore our spare parts categories.</h2>
-          <p>These categories are based on the company's supplied profile. Product listings and availability will be added to the catalogue in the next development stage.</p>
-        </div>
-        <div class="category-grid">
-          <article class="category"><img class="category-photo" src="engine.jpg" alt="Heavy-duty engine spare parts"><div class="number">01 / ENGINE</div><h3>Engine Assembly</h3><p>Pistons, valves, cylinder heads, crankshafts, camshafts, turbochargers, oil filters and more.</p></article>
-          <article class="category"><img class="category-photo" src="brakes.jpg" alt="Heavy-duty truck brake components"><div class="number">02 / BRAKING</div><h3>Brake Systems</h3><p>Heavy-duty braking components and related parts for truck maintenance.</p></article>
-          <article class="category"><img class="category-photo" src="clutch.jpg" alt="Heavy-duty truck clutch kit"><div class="number">03 / TRANSMISSION</div><h3>Clutch Kits</h3><p>Clutch assemblies and components for engine-to-gearbox connection.</p></article>
-          <article class="category"><img class="category-photo" src="filters.jpg" alt="Truck air and oil filters"><div class="number">04 / FILTRATION</div><h3>Air Filters</h3><p>Heavy-duty engine air filters and filtration components.</p></article>
-          <article class="category"><img class="category-photo" src="suspension.jpg" alt="Heavy-duty truck air suspension parts"><div class="number">05 / SUSPENSION</div><h3>Air Suspension</h3><p>Heavy-duty air bags and suspension kits.</p></article>
-          <article class="category"><img class="category-photo" src="valves.jpg" alt="Heavy-duty truck pneumatic valves"><div class="number">06 / PNEUMATICS</div><h3>Valves</h3><p>Governor, foot, relay emergency, spring brake and quick release valves.</p></article>
-        </div>
-      </div>
-    </section>
+    
+<section class="soft" id="products">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Live product catalogue</div>
+      <h2 class="section-title">Find the right truck spare parts.</h2>
+      <p>Browse available products and contact our team for prices and availability.</p>
+    </div>
+
+    <div class="catalogue-tools">
+      <input id="catalogueSearch" type="search" placeholder="Search product or part number...">
+      <select id="catalogueBrand"><option value="">All truck brands</option></select>
+      <select id="catalogueCategory"><option value="">All categories</option></select>
+    </div>
+
+    <p id="catalogueStatus">Loading products...</p>
+    <div id="liveProductGrid" class="category-grid"></div>
+  </div>
+</section>
+
 
     <section id="about">
       <div class="container about-grid">
@@ -278,5 +281,114 @@
     }));
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
+
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function () {
+  const db = window.supabase.createClient(
+    "https://unnngjgvortrldpdzfdk.supabase.co",
+    "sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2"
+  );
+
+  const grid = document.getElementById("liveProductGrid");
+  const status = document.getElementById("catalogueStatus");
+  const search = document.getElementById("catalogueSearch");
+  const brandFilter = document.getElementById("catalogueBrand");
+  const categoryFilter = document.getElementById("catalogueCategory");
+
+  let products = [];
+
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const brand = brandFilter.value;
+    const category = categoryFilter.value;
+
+    const filtered = products.filter(p =>
+      (!q || [p.name,p.part_number,p.brand,p.category]
+        .some(v => String(v || "").toLowerCase().includes(q))) &&
+      (!brand || p.brand === brand) &&
+      (!category || p.category === category)
+    );
+
+    if (!filtered.length) {
+      grid.innerHTML = "<p>No matching products found.</p>";
+      status.textContent = "0 products found.";
+      return;
+    }
+
+    status.textContent = filtered.length + " products found.";
+
+    grid.innerHTML = filtered.map(p => {
+      const price = p.show_price && p.price !== null
+        ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>"
+        : "";
+
+      const availability = {
+        in_stock: "In Stock",
+        on_order: "On Order",
+        out_of_stock: "Out of Stock",
+        contact_for_availability: "Contact for Availability"
+      }[p.availability] || "Contact for Availability";
+
+      const message = encodeURIComponent(
+        "Hello Trust Truck Spares, I would like to enquire about: " +
+        p.name + (p.part_number ? " (Part No: " + p.part_number + ")" : "")
+      );
+
+      return `
+        <article class="category">
+          ${p.image_url
+            ? `<img class="category-photo" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`
+            : ""}
+          <div class="number">${safe(p.brand)}</div>
+          <h3>${safe(p.name)}</h3>
+          <p>${safe(p.category)}</p>
+          ${p.part_number ? `<p>Part No: ${safe(p.part_number)}</p>` : ""}
+          <p>${safe(p.description || "")}</p>
+          ${price}
+          <p><strong>${safe(availability)}</strong></p>
+          <a class="btn btn-red" target="_blank" rel="noopener"
+             href="https://wa.me/260978616468?text=${message}">
+             Enquire on WhatsApp
+          </a>
+        </article>`;
+    }).join("");
+  }
+
+  try {
+    const { data, error } = await db
+      .from("tts_public_products")
+      .select("*")
+      .order("name");
+
+    if (error) throw error;
+
+    products = data || [];
+
+    [...new Set(products.map(p => p.brand).filter(Boolean))]
+      .sort().forEach(v => brandFilter.add(new Option(v, v)));
+
+    [...new Set(products.map(p => p.category).filter(Boolean))]
+      .sort().forEach(v => categoryFilter.add(new Option(v, v)));
+
+    render();
+  } catch (error) {
+    status.textContent = "Could not load products. Please try again later.";
+    console.error("Catalogue error:", error);
+  }
+
+  search.addEventListener("input", render);
+  brandFilter.addEventListener("change", render);
+  categoryFilter.addEventListener("change", render);
+})();
+</script>
+
+  
 </body>
 </html>
