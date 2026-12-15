@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://josephmasauso123-source.github.io/trust-truck-spares/sitemap.xml
