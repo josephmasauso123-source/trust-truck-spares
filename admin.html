@@ -116,7 +116,8 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <nav class="nav">
 <button class="active" data-page="overview">Overview</button>
 <button data-page="products">Products</button>
-<button data-page="brands">Brands</button>
+<button data-page="brands">Truck Brands</button>
+<button data-page="goodsBrands">Goods Brands</button>
 <button data-page="categories">Categories</button>
 <button data-page="enquiries">Enquiries</button>
 </nav>
@@ -272,6 +273,30 @@ Product is active
 </div>
 </section>
 
+<section id="goodsBrandsPage" class="hidden">
+<h2>Goods Brand Management</h2>
+<p>Manage manufacturers and brands for goods separately from truck manufacturers.</p>
+<div class="panel">
+<h3 id="goodsBrandFormTitle">Add Goods Brand</h3>
+<form id="goodsBrandForm">
+<input type="hidden" id="goodsBrandId">
+<label>Goods brand name *</label>
+<input id="goodsBrandName" required maxlength="100" placeholder="e.g. Bosch, Fleetguard, Sachs">
+<div class="form-actions">
+<button class="primary" type="submit" id="saveGoodsBrandBtn">Save Goods Brand</button>
+<button class="secondary" type="button" id="clearGoodsBrandBtn">Clear</button>
+</div>
+</form>
+</div>
+<div class="panel">
+<div class="toolbar">
+<input id="goodsBrandSearch" placeholder="Search goods brands...">
+<button class="secondary" id="refreshGoodsBrands" type="button">Refresh</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Goods Brand</th><th>Actions</th></tr></thead><tbody id="goodsBrandsTable"></tbody></table></div>
+</div>
+</section>
+
 <section id="categoriesPage" class="hidden">
 <h2>Category Management</h2>
 <div class="panel">
@@ -384,7 +409,7 @@ button.addEventListener("click",() => showPage(button.dataset.page));
 });
 
 function showPage(page) {
-["overview","products","brands","categories","enquiries"].forEach(name => {
+["overview","products","brands","goodsBrands","categories","enquiries"].forEach(name => {
 $(name+"Page").classList.toggle("hidden",name!==page);
 });
 
@@ -394,6 +419,7 @@ button.classList.toggle("active",button.dataset.page===page);
 
 if(page==="products") { loadBrandsAndCategories().then(loadProducts); }
 if(page==="brands") loadBrands();
+if(page==="goodsBrands") loadGoodsBrands();
 if(page==="categories") loadCategories();
 if(page==="enquiries") loadEnquiries();
 }
@@ -795,6 +821,51 @@ $("brandForm").addEventListener("submit",async e=>{e.preventDefault();const id=$
 $("clearBrandBtn").addEventListener("click",clearBrandForm);
 $("brandSearch").addEventListener("input",renderBrands);
 $("refreshBrands").addEventListener("click",loadBrands);
+
+
+// Goods brands are managed independently from truck manufacturers.
+let goodsBrands = [];
+async function loadGoodsBrands(){
+  const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
+  if(error){notify("Could not load goods brands: "+error.message,true);return;}
+  goodsBrands=data||[];
+  renderGoodsBrands();
+}
+function renderGoodsBrands(){
+  const q=$("goodsBrandSearch").value.toLowerCase();
+  const rows=goodsBrands.filter(x=>String(x.name||"").toLowerCase().includes(q));
+  $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand('${x.id}')">Edit</button><button class="danger" onclick="deleteGoodsBrand('${x.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No goods brands found.</td></tr>';
+}
+function editGoodsBrand(id){
+  const item=goodsBrands.find(x=>x.id===id);if(!item)return;
+  $("goodsBrandId").value=item.id;$("goodsBrandName").value=item.name;
+  $("goodsBrandFormTitle").textContent="Edit Goods Brand";$("saveGoodsBrandBtn").textContent="Update Goods Brand";
+}
+function clearGoodsBrandForm(){
+  $("goodsBrandForm").reset();$("goodsBrandId").value="";
+  $("goodsBrandFormTitle").textContent="Add Goods Brand";$("saveGoodsBrandBtn").textContent="Save Goods Brand";
+}
+async function deleteGoodsBrand(id){
+  const item=goodsBrands.find(x=>x.id===id);if(!item)return;
+  if(!confirm("Delete the goods brand \""+item.name+"\"? This cannot be undone."))return;
+  const {error}=await db.from("tts_goods_brands").delete().eq("id",id);
+  if(error){notify("Goods brand delete failed: "+error.message,true);return;}
+  notify("Goods brand deleted.");clearGoodsBrandForm();await loadGoodsBrands();
+}
+$("goodsBrandForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("goodsBrandId").value,name=$("goodsBrandName").value.trim();
+  if(!name)return;
+  const result=id
+    ?await db.from("tts_goods_brands").update({name}).eq("id",id)
+    :await db.from("tts_goods_brands").insert({name});
+  if(result.error){notify("Goods brand save failed: "+result.error.message,true);return;}
+  notify(id?"Goods brand updated.":"Goods brand added.");
+  clearGoodsBrandForm();await loadGoodsBrands();
+});
+$("clearGoodsBrandBtn").addEventListener("click",clearGoodsBrandForm);
+$("goodsBrandSearch").addEventListener("input",renderGoodsBrands);
+$("refreshGoodsBrands").addEventListener("click",loadGoodsBrands);
 
 async function loadCategories(){
 const {data,error}=await db.from("tts_categories").select("*").order("name");
