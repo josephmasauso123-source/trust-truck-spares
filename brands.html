@@ -209,7 +209,39 @@
     height: 240px;
   }
       }
-  </style>
+  
+/* Mobile usability improvements */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, video, iframe { max-width: 100%; }
+.container, main, section, header, footer, .nav, .hero-grid, .about-grid, .footer-grid { min-width: 0; }
+button, .btn, input, select, textarea { max-width: 100%; }
+button, .btn { min-height: 44px; }
+input, select, textarea { font-size: 16px; }
+.product-grid, .products-grid, .brand-grid, .category-grid { min-width: 0; }
+.product-card, .brand-card, .category-card { min-width: 0; overflow-wrap: anywhere; }
+.product-card img, .brand-card img, .category-card img { max-width: 100%; height: auto; object-fit: contain; }
+@media (max-width: 800px) {
+  .container { width: min(100% - 28px, 1140px); }
+  .nav { flex-wrap: wrap; }
+  .links { z-index: 50; max-height: calc(100vh - 80px); overflow-y: auto; }
+  .hero-grid, .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand-grid, .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-form, form { min-width: 0; }
+}
+@media (max-width: 520px) {
+  .container { width: calc(100% - 28px); }
+  h1 { font-size: clamp(28px, 8vw, 42px); overflow-wrap: anywhere; }
+  h2 { overflow-wrap: anywhere; }
+  .product-grid { grid-template-columns: minmax(0, 1fr); }
+  .brand-grid, .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-card, .brand-card, .category-card { padding: 14px; }
+  .product-card .btn, .product-card button, form button { width: 100%; }
+  .contact-band { width: 100%; }
+  .whatsapp { max-width: calc(100vw - 24px); }
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+</style>
 
 <style id="multi-page-layout">
 body[data-page="brands"] main > #home{display:none!important}
