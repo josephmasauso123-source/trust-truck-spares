@@ -278,14 +278,14 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
           <p>Explore the truck manufacturers whose spare parts we support.</p>
         </div>
         <div class="brand-grid" aria-live="polite">
-  <a class="brand-card" href="products.html"><strong>Mercedes-Benz</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>Volvo</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>Scania</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>MAN</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>DAF</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>FAW</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>HOWO</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="products.html"><strong>Shacman</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=Mercedes-Benz"><strong>Mercedes-Benz</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=Volvo"><strong>Volvo</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=Scania"><strong>Scania</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=MAN"><strong>MAN</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=DAF"><strong>DAF</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=FAW"><strong>FAW</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=HOWO"><strong>HOWO</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html?truck=Shacman"><strong>Shacman</strong><span>PARTS &amp; COMPONENTS</span></a>
 </div>
       </div>
     </section>
@@ -492,11 +492,11 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
 
   async function loadGoodsBrands(){
     try {
-      const {data,error}=await db.from("tts_goods_brands").select("name").order("name");
+      const {data,error}=await db.from("tts_goods_brands").select("id,name").order("name");
       if(error) throw error;
       const rows=data||[];
       goodsBrandGrid.innerHTML=rows.length
-        ? rows.map(item=>`<div class="brand-card"><strong>${safe(item.name)}</strong><span>GOODS BRAND</span></div>`).join("")
+        ? rows.map(item=>`<a class="brand-card" href="products.html?goods=${encodeURIComponent(item.name)}"><strong>${safe(item.name)}</strong><span>VIEW GOODS</span></a>`).join("")
         : "<p>No goods brands have been added yet.</p>";
     } catch(error) {
       console.error("Goods brands loading error:",error);

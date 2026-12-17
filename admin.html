@@ -188,8 +188,9 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 </select>
 </div>
 <div>
-<label>Product image (JPG, PNG or WebP, max 5 MB)</label>
-<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+<label>Product pictures (JPG, PNG or WebP, max 5 MB each, up to 10 pictures)</label>
+<input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+<small>Choose several pictures at once. When editing, new pictures are added to the existing gallery.</small>
 </div>
 </div>
 
@@ -667,7 +668,7 @@ $("formTitle").textContent="Edit Product"; $("saveProductBtn").textContent="Upda
 $("productForm").scrollIntoView({behavior:"smooth"});
 }
 function resetProductForm() {
-$("saveProductForm").reset(); $("productId").value="";
+$("saveProductForm").reset(); $("productId").value=""; if($("productImages")) $("productImages").value="";
 $("formTitle").textContent="Add New Product"; $("saveProductBtn").textContent="Save Product";
 }
 $("cancelEditBtn").addEventListener("click",resetProductForm);
@@ -739,15 +740,13 @@ if(priceText!=="" && Number(priceText)<0) {
 throw new Error("Price cannot be negative.");
 }
 
-let imageUrl = id
-? products.find(p => p.id===id)?.image_url || null
-: null;
-
-const file = $("productImage").files[0];
-
-if(file) {
-imageUrl = await uploadProductImage(file);
-}
+const selectedFiles = Array.from($("productImages").files || []);
+if(selectedFiles.length > 10) throw new Error("You can upload up to 10 pictures at a time.");
+const existingProduct = id ? products.find(p => p.id===id) : null;
+let imageUrl = existingProduct?.image_url || null;
+const uploadedImages = [];
+for(const file of selectedFiles) uploadedImages.push(await uploadProductImage(file));
+if(!imageUrl && uploadedImages.length) imageUrl = uploadedImages[0];
 
 const payload = {
 name:name,
@@ -767,17 +766,26 @@ is_active:$("productActive").checked
 
 let result;
 
+let savedProductId = id;
 if(id) {
-result = await db.from("tts_products")
-.update(payload).eq("id",id);
+result = await db.from("tts_products").update(payload).eq("id",id);
 } else {
-result = await db.from("tts_products")
-.insert(payload);
+result = await db.from("tts_products").insert(payload).select("id").single();
+if(!result.error) savedProductId = result.data.id;
 }
-
 if(result.error) throw result.error;
 
-notify(id ? "Product updated successfully." : "Product added successfully.");
+if(uploadedImages.length) {
+const imageRows = uploadedImages.map((url,index)=>({
+product_id:savedProductId,
+image_url:url,
+sort_order:Date.now()+index
+}));
+const {error:imageError} = await db.from("tts_product_images").insert(imageRows);
+if(imageError) throw imageError;
+}
+
+notify(id ? "Product updated successfully. New pictures added to its gallery." : "Product added successfully.");
 
 resetProductForm();
 await loadProducts();
