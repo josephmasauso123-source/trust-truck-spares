@@ -469,6 +469,11 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
 
   let products = [];
 
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+
   // Load brands independently so a product-catalogue error cannot leave this page stuck.
   try {
     const { data: brandRows, error: brandError } = await db
@@ -484,10 +489,6 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
     brandGrid.innerHTML = "<p>We couldn't load the brands right now. Please refresh to try again.</p>";
   }
 
-  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
-  })[c]);
 
  function productCard(p) {
   const price = p.show_price && p.price !== null
