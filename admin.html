@@ -839,7 +839,7 @@ $("refreshBrands").addEventListener("click",loadBrands);
 
 
 // Goods brands are managed independently from truck manufacturers.
-let goodsBrands = [];
+
 async function loadGoodsBrands(){
   const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
   if(error){notify("Could not load goods brands: "+error.message,true);return;}
