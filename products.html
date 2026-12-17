@@ -501,7 +501,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
       ${p.image_url
         ? `<img class="category-photo" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`
         : ""}
-      <div class="number">${safe(p.brand)}</div>
+      ${(p.brand || p.goods_brand) ? `<div class="number">${[p.brand ? "Truck: " + safe(p.brand) : "", p.goods_brand ? "Goods: " + safe(p.goods_brand) : ""].filter(Boolean).join(" · ")}</div>` : ""}
       <h3>${safe(p.name)}</h3>
       <p>${safe(p.category)}</p>
       ${p.part_number ? `<p>Part No: ${safe(p.part_number)}</p>` : ""}
@@ -547,7 +547,7 @@ function render() {
   }
   try {
     const { data, error } = await db
-      .from("tts_public_products")
+      .from("tts_public_products_with_goods_brand")
       .select("*")
       .order("name");
 
