@@ -613,8 +613,14 @@ enquiryForm.addEventListener("submit", async function(event) {
     const params = new URLSearchParams(window.location.search);
     const requestedTruck = params.get("truck");
     const requestedGoods = params.get("goods");
-    if(requestedTruck) brandFilter.value = requestedTruck;
-    if(requestedGoods) goodsBrandFilter.value = requestedGoods;
+    if(requestedTruck) {
+      if(!Array.from(brandFilter.options).some(option=>option.value===requestedTruck)) brandFilter.add(new Option(requestedTruck,requestedTruck));
+      brandFilter.value = requestedTruck;
+    }
+    if(requestedGoods) {
+      if(!Array.from(goodsBrandFilter.options).some(option=>option.value===requestedGoods)) goodsBrandFilter.add(new Option(requestedGoods,requestedGoods));
+      goodsBrandFilter.value = requestedGoods;
+    }
     render();
   } catch (error) {
     status.textContent = "Could not load products. Please try again later.";
