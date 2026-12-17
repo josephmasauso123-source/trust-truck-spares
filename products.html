@@ -152,13 +152,26 @@
       .contact-band { padding: 27px 23px; }
       .whatsapp { right: 12px; bottom: 12px; padding: 12px 15px; }
     }
-    /* Swipeable product photo gallery */
+    /* Product gallery and edge-to-edge photo viewer */
 .product-gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:4px 0 12px;max-width:100%;-webkit-overflow-scrolling:touch}
-.product-gallery img{flex:0 0 100%;width:100%;height:300px;object-fit:contain;background:#fff;scroll-snap-align:center;border-radius:12px}
+.product-gallery img{flex:0 0 100%;width:100%;height:300px;object-fit:contain;background:#fff;scroll-snap-align:center;border-radius:12px;cursor:zoom-in}
 .product-gallery::-webkit-scrollbar{height:6px}
 .product-gallery::-webkit-scrollbar-thumb{background:#b9c5d8;border-radius:8px}
 .product-modal-content .product-gallery img{height:340px}
 @media(max-width:520px){.product-gallery img{height:220px}.product-modal-content .product-gallery img{height:240px}}
+.photo-viewer{display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.97);color:#fff;align-items:center;justify-content:center;padding:58px 12px 24px}
+.photo-viewer.open{display:flex}
+.photo-viewer-stage{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
+.photo-viewer-stage img{max-width:100%;max-height:calc(100% - 95px);width:auto;height:auto;object-fit:contain;touch-action:pan-y}
+.photo-viewer-caption{text-align:center;max-width:850px;padding:0 12px}
+.photo-viewer-caption strong{display:block;font-size:17px}
+.photo-viewer-caption p{margin:4px 0 0;color:#e1e5ee;font-size:14px}
+.photo-viewer-close,.photo-viewer-nav{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:44px;height:44px;font-size:26px;cursor:pointer}
+.photo-viewer-close{right:14px;top:12px}
+.photo-viewer-nav{top:50%;transform:translateY(-50%);font-size:30px}
+.photo-viewer-prev{left:12px}.photo-viewer-next{right:12px}
+.photo-viewer-count{position:absolute;top:22px;left:18px;font-size:13px;color:#e1e5ee}
+@media(max-width:520px){.photo-viewer{padding:58px 8px 18px}.photo-viewer-stage img{max-height:calc(100% - 115px)}.photo-viewer-nav{width:38px;height:38px}.photo-viewer-prev{left:6px}.photo-viewer-next{right:6px}.photo-viewer-caption strong{font-size:15px}.photo-viewer-caption p{font-size:13px}}
 /* Product details popup */
 .product-card-click {
   cursor: pointer;
@@ -497,10 +510,13 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   }[p.availability] || "Contact for Availability";
   const message = encodeURIComponent("Hello Trust Truck Spares, I would like to enquire about: " +
     p.name + (p.part_number ? " (Part No: " + p.part_number + ")" : ""));
-  const pictures = [...new Set([p.image_url,...(Array.isArray(p.product_images)?p.product_images:[])].filter(Boolean))];
+  const galleryItems = (Array.isArray(p.product_images)?p.product_images:[]).map(item =>
+    typeof item === "string" ? {url:item,title:"",description:""} : {url:item.image_url || item.url || "",title:item.title || "",description:item.description || ""}
+  ).filter(item=>item.url);
+  const pictures = [...new Map([...(p.image_url?[{url:p.image_url,title:"",description:""}]:[]),...galleryItems].map(item=>[item.url,item])).values()];
   const photoMarkup = showGallery
-    ? (pictures.length ? `<div class="product-gallery" aria-label="Product photos">${pictures.map(url=>`<img src="${safe(url)}" alt="${safe(p.name)}" loading="lazy">`).join("")}</div>` : "")
-    : (pictures.length ? `<img class="category-photo" src="${safe(pictures[0])}" alt="${safe(p.name)}" loading="lazy">` : "");
+    ? (pictures.length ? `<div class="product-gallery" aria-label="Product photos">${pictures.map((item,index)=>`<img src="${safe(item.url)}" data-photo-index="${index}" alt="${safe(item.title || p.name)}" loading="lazy">`).join("")}</div>` : "")
+    : (pictures.length ? `<img class="category-photo" src="${safe(pictures[0].url)}" alt="${safe(p.name)}" loading="lazy">` : "");
   return `
     <article class="category" data-product-id="${safe(p.id)}" data-gallery="${safe(JSON.stringify(pictures))}">
       ${photoMarkup}
@@ -634,79 +650,71 @@ enquiryForm.addEventListener("submit", async function(event) {
 })();
 </script>
 <div class="product-modal" id="productModal">
-  <div class="product-modal-content" role="dialog"
-       aria-modal="true" aria-label="Product details">
-    <button class="product-modal-close" id="closeProductModal"
-            aria-label="Close">&times;</button>
+  <div class="product-modal-content" role="dialog" aria-modal="true" aria-label="Product details">
+    <button class="product-modal-close" id="closeProductModal" aria-label="Close">&times;</button>
     <div id="productModalDetails"></div>
   </div>
 </div>
-  <script>
+<div class="photo-viewer" id="photoViewer" role="dialog" aria-modal="true" aria-label="Full-screen product photos">
+  <button class="photo-viewer-close" id="photoViewerClose" aria-label="Close photo viewer">&times;</button>
+  <div class="photo-viewer-count" id="photoViewerCount"></div>
+  <button class="photo-viewer-nav photo-viewer-prev" id="photoViewerPrev" aria-label="Previous picture">‹</button>
+  <div class="photo-viewer-stage">
+    <img id="photoViewerImage" alt="">
+    <div class="photo-viewer-caption" id="photoViewerCaption"></div>
+  </div>
+  <button class="photo-viewer-nav photo-viewer-next" id="photoViewerNext" aria-label="Next picture">›</button>
+</div>
+<script>
 (function () {
-  const modal = document.getElementById("productModal");
-  const details = document.getElementById("productModalDetails");
-  const close = document.getElementById("closeProductModal");
-
-  function openProduct(card) {
-    const copy = card.cloneNode(true);
-    let pictures = [];
-    try { pictures = JSON.parse(card.dataset.gallery || "[]"); } catch (_) {}
-    const oldPhoto = copy.querySelector(".category-photo");
-    if(oldPhoto) oldPhoto.remove();
-    if(pictures.length) {
-      const gallery = document.createElement("div");
-      gallery.className = "product-gallery";
-      gallery.setAttribute("aria-label","Swipe through product photos");
-      pictures.forEach((url,index) => {
-        const img = document.createElement("img");
-        img.src = url;
-        img.alt = (copy.querySelector("h3")?.textContent || "Product") + " photo " + (index+1);
-        img.loading = "lazy";
-        gallery.appendChild(img);
-      });
-      const heading = copy.querySelector("h3");
-      copy.insertBefore(gallery,heading || copy.firstChild);
+  const modal=document.getElementById("productModal"),details=document.getElementById("productModalDetails"),close=document.getElementById("closeProductModal");
+  const viewer=document.getElementById("photoViewer"),viewerImage=document.getElementById("photoViewerImage"),caption=document.getElementById("photoViewerCaption"),count=document.getElementById("photoViewerCount");
+  let currentPictures=[],currentIndex=0,viewerTouchX=null;
+  function showPhoto(index){
+    if(!currentPictures.length)return;
+    currentIndex=(index+currentPictures.length)%currentPictures.length;
+    const item=currentPictures[currentIndex];
+    viewerImage.src=item.url;viewerImage.alt=item.title||"Product picture "+(currentIndex+1);
+    caption.innerHTML=(item.title?'<strong>'+safeText(item.title)+'</strong>':'')+(item.description?'<p>'+safeText(item.description)+'</p>':'');
+    count.textContent=(currentIndex+1)+" / "+currentPictures.length;
+    document.getElementById("photoViewerPrev").style.display=currentPictures.length>1?"block":"none";
+    document.getElementById("photoViewerNext").style.display=currentPictures.length>1?"block":"none";
+  }
+  function safeText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function openPhoto(index){showPhoto(index);viewer.classList.add("open");}
+  function closePhoto(){viewer.classList.remove("open");viewerImage.src="";}
+  function openProduct(card){
+    const copy=card.cloneNode(true);let pictures=[];
+    try{pictures=JSON.parse(card.dataset.gallery||"[]");}catch(_){}
+    currentPictures=pictures;
+    const oldPhoto=copy.querySelector(".category-photo");if(oldPhoto)oldPhoto.remove();
+    if(pictures.length){
+      const gallery=document.createElement("div");gallery.className="product-gallery";gallery.setAttribute("aria-label","Swipe through product photos");
+      pictures.forEach((item,index)=>{const img=document.createElement("img");img.src=item.url;img.alt=item.title||"Product photo "+(index+1);img.loading="lazy";img.dataset.photoIndex=index;gallery.appendChild(img);});
+      const heading=copy.querySelector("h3");copy.insertBefore(gallery,heading||copy.firstChild);
     }
-    details.innerHTML = "";
-    details.appendChild(copy);
-    modal.classList.add("open");
-    document.body.style.overflow = "hidden";
+    details.innerHTML="";details.appendChild(copy);modal.classList.add("open");document.body.style.overflow="hidden";
   }
-
-  function closeProduct() {
-    modal.classList.remove("open");
-    document.body.style.overflow = "";
-    details.innerHTML = "";
-  }
-
-  ["liveProductGrid", "featuredProductGrid"].forEach(id => {
-    const grid = document.getElementById(id);
-    if (!grid) return;
-
-    grid.addEventListener("click", function(event) {
-      if (event.target.closest("a, button")) return;
-
-      const card = event.target.closest(".category");
-      if (card) openProduct(card);
+  function closeProduct(){modal.classList.remove("open");document.body.style.overflow="";details.innerHTML="";}
+  ["liveProductGrid","featuredProductGrid"].forEach(id=>{
+    const grid=document.getElementById(id);if(!grid)return;
+    grid.addEventListener("click",event=>{
+      if(event.target.closest("a,button"))return;
+      const card=event.target.closest(".category");if(card)openProduct(card);
     });
-
-    grid.addEventListener("keydown", function(event) {
-      if (event.key !== "Enter") return;
-      const card = event.target.closest(".category");
-      if (card) openProduct(card);
-    });
+    grid.addEventListener("keydown",event=>{if(event.key!=="Enter")return;const card=event.target.closest(".category");if(card)openProduct(card);});
   });
-
-  close.addEventListener("click", closeProduct);
-
-  modal.addEventListener("click", function(event) {
-    if (event.target === modal) closeProduct();
-  });
-
-  document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") closeProduct();
-  });
+  details.addEventListener("click",event=>{const img=event.target.closest("[data-photo-index]");if(img)openPhoto(Number(img.dataset.photoIndex));});
+  document.getElementById("photoViewerClose").addEventListener("click",closePhoto);
+  document.getElementById("photoViewerPrev").addEventListener("click",()=>showPhoto(currentIndex-1));
+  document.getElementById("photoViewerNext").addEventListener("click",()=>showPhoto(currentIndex+1));
+  viewer.addEventListener("touchstart",event=>{viewerTouchX=event.changedTouches[0].clientX;},{passive:true});
+  viewer.addEventListener("touchend",event=>{if(viewerTouchX===null)return;const dx=event.changedTouches[0].clientX-viewerTouchX;viewerTouchX=null;if(Math.abs(dx)>45)showPhoto(currentIndex+(dx<0?1:-1));},{passive:true});
+  close.addEventListener("click",closeProduct);
+  modal.addEventListener("click",event=>{if(event.target===modal)closeProduct();});
+  viewer.addEventListener("click",event=>{if(event.target===viewer)closePhoto();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){if(viewer.classList.contains("open"))closePhoto();else closeProduct();}if(viewer.classList.contains("open")&&event.key==="ArrowRight")showPhoto(currentIndex+1);if(viewer.classList.contains("open")&&event.key==="ArrowLeft")showPhoto(currentIndex-1);});
 })();
-  </script>
+</script>
 </body>
 </html>
