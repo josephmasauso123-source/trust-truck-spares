@@ -152,7 +152,14 @@
       .contact-band { padding: 27px 23px; }
       .whatsapp { right: 12px; bottom: 12px; padding: 12px 15px; }
     }
-    /* Product details popup */
+    /* Swipeable product photo gallery */
+.product-gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:4px 0 12px;max-width:100%;-webkit-overflow-scrolling:touch}
+.product-gallery img{flex:0 0 100%;width:100%;height:300px;object-fit:contain;background:#fff;scroll-snap-align:center;border-radius:12px}
+.product-gallery::-webkit-scrollbar{height:6px}
+.product-gallery::-webkit-scrollbar-thumb{background:#b9c5d8;border-radius:8px}
+.product-modal-content .product-gallery img{height:340px}
+@media(max-width:520px){.product-gallery img{height:220px}.product-modal-content .product-gallery img{height:240px}}
+/* Product details popup */
 .product-card-click {
   cursor: pointer;
 }
@@ -311,6 +318,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
     <div class="catalogue-tools">
       <input id="catalogueSearch" type="search" placeholder="Search product or part number...">
       <select id="catalogueBrand"><option value="">All truck brands</option></select>
+      <select id="catalogueGoodsBrand"><option value="">All goods brands</option></select>
       <select id="catalogueCategory"><option value="">All categories</option></select>
     </div>
 
@@ -470,6 +478,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   const status = document.getElementById("catalogueStatus");
   const search = document.getElementById("catalogueSearch");
   const brandFilter = document.getElementById("catalogueBrand");
+  const goodsBrandFilter = document.getElementById("catalogueGoodsBrand");
   const categoryFilter = document.getElementById("catalogueCategory");
 
   let products = [];
@@ -479,39 +488,29 @@ body[data-page="products"] #customer-enquiry{display:none!important}
     '"':"&quot;", "'":"&#39;"
   })[c]);
 
- function productCard(p) {
+ function productCard(p, showGallery=false) {
   const price = p.show_price && p.price !== null
-    ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>"
-    : "";
-
+    ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>" : "";
   const availability = {
-    in_stock: "In Stock",
-    on_order: "On Order",
-    out_of_stock: "Out of Stock",
-    contact_for_availability: "Contact for Availability"
+    in_stock:"In Stock", on_order:"On Order", out_of_stock:"Out of Stock",
+    contact_for_availability:"Contact for Availability"
   }[p.availability] || "Contact for Availability";
-
-  const message = encodeURIComponent(
-    "Hello Trust Truck Spares, I would like to enquire about: " +
-    p.name + (p.part_number ? " (Part No: " + p.part_number + ")" : "")
-  );
-
+  const message = encodeURIComponent("Hello Trust Truck Spares, I would like to enquire about: " +
+    p.name + (p.part_number ? " (Part No: " + p.part_number + ")" : ""));
+  const pictures = [...new Set([p.image_url,...(Array.isArray(p.product_images)?p.product_images:[])].filter(Boolean))];
+  const photoMarkup = showGallery
+    ? (pictures.length ? `<div class="product-gallery" aria-label="Product photos">${pictures.map(url=>`<img src="${safe(url)}" alt="${safe(p.name)}" loading="lazy">`).join("")}</div>` : "")
+    : (pictures.length ? `<img class="category-photo" src="${safe(pictures[0])}" alt="${safe(p.name)}" loading="lazy">` : "");
   return `
-    <article class="category">
-      ${p.image_url
-        ? `<img class="category-photo" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`
-        : ""}
-      ${(p.brand || p.goods_brand) ? `<div class="number">${[p.brand ? "Truck: " + safe(p.brand) : "", p.goods_brand ? "Goods: " + safe(p.goods_brand) : ""].filter(Boolean).join(" · ")}</div>` : ""}
+    <article class="category" data-product-id="${safe(p.id)}">
+      ${photoMarkup}
+      ${(p.brand || p.goods_brand) ? `<div class="number">${[p.brand ? "Truck: " + safe(p.brand) : "",p.goods_brand ? "Goods: " + safe(p.goods_brand) : ""].filter(Boolean).join(" · ")}</div>` : ""}
       <h3>${safe(p.name)}</h3>
       <p>${safe(p.category)}</p>
       ${p.part_number ? `<p>Part No: ${safe(p.part_number)}</p>` : ""}
-      <p>${safe(p.description || "")}</p>
-      ${price}
+      <p>${safe(p.description || "")}</p>${price}
       <p><strong>${safe(availability)}</strong></p>
-      <a class="btn btn-red" target="_blank" rel="noopener"
-         href="https://wa.me/260978616468?text=${message}">
-         Enquire on WhatsApp
-      </a>
+      <a class="btn btn-red" target="_blank" rel="noopener" href="https://wa.me/260978616468?text=${message}">Enquire on WhatsApp</a>
     </article>`;
 }
 
@@ -528,12 +527,12 @@ function renderFeatured() {
 function render() {
   const q = search.value.trim().toLowerCase();
   const brand = brandFilter.value;
+  const goodsBrand = goodsBrandFilter.value;
   const category = categoryFilter.value;
-
   const filtered = products.filter(p =>
-    (!q || [p.name,p.part_number,p.brand,p.category]
-      .some(v => String(v || "").toLowerCase().includes(q))) &&
+    (!q || [p.name,p.part_number,p.brand,p.goods_brand,p.category].some(v => String(v || "").toLowerCase().includes(q))) &&
     (!brand || p.brand === brand) &&
+    (!goodsBrand || p.goods_brand === goodsBrand) &&
     (!category || p.category === category)
   );
 
@@ -606,10 +605,16 @@ enquiryForm.addEventListener("submit", async function(event) {
 
     [...new Set(products.map(p => p.brand).filter(Boolean))]
       .sort().forEach(v => brandFilter.add(new Option(v, v)));
-
+    [...new Set(products.map(p => p.goods_brand).filter(Boolean))]
+      .sort().forEach(v => goodsBrandFilter.add(new Option(v, v)));
     [...new Set(products.map(p => p.category).filter(Boolean))]
       .sort().forEach(v => categoryFilter.add(new Option(v, v)));
 
+    const params = new URLSearchParams(window.location.search);
+    const requestedTruck = params.get("truck");
+    const requestedGoods = params.get("goods");
+    if(requestedTruck) brandFilter.value = requestedTruck;
+    if(requestedGoods) goodsBrandFilter.value = requestedGoods;
     render();
   } catch (error) {
     status.textContent = "Could not load products. Please try again later.";
@@ -618,6 +623,7 @@ enquiryForm.addEventListener("submit", async function(event) {
 
   search.addEventListener("input", render);
   brandFilter.addEventListener("change", render);
+  goodsBrandFilter.addEventListener("change", render);
   categoryFilter.addEventListener("change", render);
 })();
 </script>
@@ -636,7 +642,8 @@ enquiryForm.addEventListener("submit", async function(event) {
   const close = document.getElementById("closeProductModal");
 
   function openProduct(card) {
-    details.innerHTML = card.innerHTML;
+    const product = products.find(item => item.id === card.dataset.productId);
+    details.innerHTML = product ? productCard(product,true) : card.innerHTML;
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
   }
