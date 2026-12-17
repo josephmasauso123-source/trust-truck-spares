@@ -278,8 +278,15 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
           <p>Explore the brands we support and find compatible spare parts for your vehicle.</p>
         </div>
         <div class="brand-grid" aria-live="polite">
-          <p>Loading brands...</p>
-        </div>
+  <a class="brand-card" href="products.html"><strong>Mercedes-Benz</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>Volvo</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>Scania</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>MAN</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>DAF</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>FAW</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>HOWO</strong><span>PARTS &amp; COMPONENTS</span></a>
+  <a class="brand-card" href="products.html"><strong>Shacman</strong><span>PARTS &amp; COMPONENTS</span></a>
+</div>
       </div>
     </section>
 
@@ -474,20 +481,8 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
     '"':"&quot;", "'":"&#39;"
   })[c]);
 
-  // Load brands independently so a product-catalogue error cannot leave this page stuck.
-  try {
-    const { data: brandRows, error: brandError } = await db
-      .from("tts_brands")
-      .select("name")
-      .order("name");
-    if (brandError) throw brandError;
-    brandGrid.innerHTML = (brandRows || []).length
-      ? brandRows.map(item => `<div class="brand-card">${safe(item.name)}<span>PARTS &amp; COMPONENTS</span></div>`).join("")
-      : "<p>No brands are currently listed. Please check back soon.</p>";
-  } catch (brandError) {
-    console.error("Brand loading error:", brandError);
-    brandGrid.innerHTML = "<p>We couldn't load the brands right now. Please refresh to try again.</p>";
-  }
+  // The eight supported truck brands are rendered directly so this page does not depend on a database request.
+
 
 
  function productCard(p) {
