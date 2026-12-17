@@ -83,6 +83,19 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <button class="primary" style="width:100%" type="submit">Sign In</button>
 </form>
 <div id="loginMessage"></div>
+<div id="accountSetupPanel" class="hidden">
+<hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
+<h2>Set Up Your Account</h2>
+<p>Create a private password to activate your administrator account.</p>
+<form id="accountSetupForm">
+<label>New password</label>
+<input type="password" id="setupPassword" minlength="8" required autocomplete="new-password">
+<label>Confirm new password</label>
+<input type="password" id="setupPasswordConfirm" minlength="8" required autocomplete="new-password">
+<button class="primary" style="width:100%" type="submit">Save Password & Continue</button>
+</form>
+<div id="setupMessage"></div>
+</div>
 </div>
 </section>
 
@@ -316,6 +329,8 @@ Product is active
 </div>
 
 <script>
+const accountSetupLink = /(?:^|&)type=(?:invite|recovery|signup)(?:&|$)/i.test(window.location.hash.replace(/^#/, "")) || new URLSearchParams(window.location.search).has("code");
+let needsAccountPasswordSetup = accountSetupLink;
 const SUPABASE_URL = "https://unnngjgvortrldpdzfdk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2";
 
@@ -483,6 +498,12 @@ const {data:{session}} = await db.auth.getSession();
 
 if(!session) return;
 
+if (needsAccountPasswordSetup) {
+  $("loginForm").classList.add("hidden");
+  $("accountSetupPanel").classList.remove("hidden");
+  return;
+}
+
 try {
 await enterDashboard();
 
@@ -492,6 +513,34 @@ $("loginScreen").classList.remove("hidden");
 loginNotify(error.message,true);
 }
 }
+
+$("accountSetupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const password = $("setupPassword").value;
+  const confirmation = $("setupPasswordConfirm").value;
+  if (password.length < 8) {
+    $("setupMessage").textContent = "Use at least 8 characters.";
+    return;
+  }
+  if (password !== confirmation) {
+    $("setupMessage").textContent = "The passwords do not match.";
+    return;
+  }
+  const button = event.submitter;
+  button.disabled = true;
+  $("setupMessage").textContent = "Saving your password...";
+  try {
+    const { error } = await db.auth.updateUser({ password });
+    if (error) throw error;
+    needsAccountPasswordSetup = false;
+    $("setupMessage").textContent = "Password saved. Opening your dashboard...";
+    await enterDashboard();
+  } catch (error) {
+    $("setupMessage").textContent = error.message || "Could not save password. Please request a fresh invitation link.";
+  } finally {
+    button.disabled = false;
+  }
+});
 
 restoreSession();
 
@@ -925,9 +974,15 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
     if (!email) return notify("Enter your new email address.", true);
 
     const { error } = await db.auth.updateUser({ email });
-    if (error) return notify("Email update failed: " + error.message, true);
+    if (error) {
+      const detail = String(error.message || "");
+      if (/rate limit|too many requests|email rate/i.test(detail)) {
+        return notify("Supabase has temporarily limited email changes. Wait for the limit window to reset, or configure custom SMTP in Supabase Auth settings. Website code cannot bypass this security limit.", true);
+      }
+      return notify("Email update failed: " + detail, true);
+    }
 
-    notify("Email change requested. Check your inbox to confirm the new address.");
+    notify("Email change requested. Check the confirmation messages sent by Supabase.");
     $("newAccountEmail").value = "";
   });
 
