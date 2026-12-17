@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="A7t9MiscYtg9TLquE-BJg0pLWqS2Eii4lJdoEFyM3o4" />
-  <title>Truck Brands | Trust Truck Spares</title>
+  <title>Brands | Trust Truck Spares</title>
 
   <meta name="description" content="Explore truck spare parts for Mercedes-Benz, Volvo, Scania, MAN, DAF, FAW, HOWO and Shacman.">
 
@@ -233,7 +233,7 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
         <span><strong>TRUST TRUCK SPARES</strong><small>RELIABLE PARTS. TRUSTED PERFORMANCE.</small></span>
       </a>
       <nav class="links" id="navLinks">
-        <a href="index.html">Home</a><a href="about.html">About Us</a><a href="brands.html">Truck Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
+        <a href="index.html">Home</a><a href="about.html">About Us</a><a href="brands.html">Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
       </nav>
       <a class="btn btn-red" href="https://wa.me/260978616468" target="_blank" rel="noopener">WhatsApp Us</a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -272,18 +272,18 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
       <div class="container">
         <div class="section-head">
           <div class="kicker">Brands we support</div>
-          <h2 class="section-title">Parts for the trucks that keep business moving.</h2>
-          <p>Browse our supported truck manufacturers and enquire about the parts required for your vehicle.</p>
+          <h2 class="section-title">Our Supported Brands</h2>
+          <p>Explore the brands we support and find compatible spare parts for your vehicle.</p>
         </div>
         <div class="brand-grid">
-          <div class="brand-card">Mercedes-Benz<span>TRUCK PARTS</span></div>
-          <div class="brand-card">VOLVO<span>TRUCK PARTS</span></div>
-          <div class="brand-card">SCANIA<span>TRUCK PARTS</span></div>
-          <div class="brand-card">MAN<span>TRUCK PARTS</span></div>
-          <div class="brand-card">DAF<span>TRUCK PARTS</span></div>
-          <div class="brand-card">FAW<span>TRUCK PARTS</span></div>
-          <div class="brand-card">HOWO<span>TRUCK PARTS</span></div>
-          <div class="brand-card">SHACMAN<span>TRUCK PARTS</span></div>
+          <div class="brand-card">Mercedes-Benz<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">VOLVO<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">SCANIA<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">MAN<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">DAF<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">FAW<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">HOWO<span>PARTS & COMPONENTS</span></div>
+          <div class="brand-card">SHACMAN<span>PARTS & COMPONENTS</span></div>
         </div>
       </div>
     </section>
@@ -465,6 +465,7 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
     "sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2"
   );
 
+  const brandGrid = document.querySelector("#brands .brand-grid");
   const grid = document.getElementById("liveProductGrid");
   const status = document.getElementById("catalogueStatus");
   const search = document.getElementById("catalogueSearch");
@@ -553,6 +554,15 @@ function render() {
     if (error) throw error;
 
     products = data || [];
+
+    const { data: brandRows, error: brandError } = await db
+      .from("tts_brands")
+      .select("name")
+      .order("name");
+    if (brandError) throw brandError;
+    brandGrid.innerHTML = (brandRows || []).length
+      ? brandRows.map(item => `<div class="brand-card">${safe(item.name)}<span>PARTS &amp; COMPONENTS</span></div>`).join("")
+      : "<p>No brands are currently listed. Please check back soon.</p>";
 
   
 const enquiryProduct = document.getElementById("enquiryProduct");
