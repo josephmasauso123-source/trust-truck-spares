@@ -30,6 +30,30 @@ create policy "Admins can manage product gallery images"
 grant select on public.tts_product_images to anon, authenticated;
 grant insert, update, delete on public.tts_product_images to authenticated;
 
+-- Allow active products with no truck brand while retaining active-brand filtering.
+create or replace view public.tts_public_products as
+select
+  p.id,
+  p.name,
+  p.slug,
+  p.part_number,
+  p.description,
+  case when p.show_price then p.price else null::numeric end as price,
+  p.show_price,
+  p.availability,
+  p.image_url,
+  b.name as brand,
+  b.slug as brand_slug,
+  c.name as category,
+  c.slug as category_slug,
+  p.is_featured
+from public.tts_products p
+left join public.tts_brands b on b.id = p.brand_id
+join public.tts_categories c on c.id = p.category_id
+where p.is_active = true
+  and (p.brand_id is null or b.is_active = true)
+  and c.is_active = true;
+
 create or replace view public.tts_public_products_with_goods_brand as
 select
   public_products.*,
@@ -46,4 +70,5 @@ left join lateral (
   where image.product_id = public_products.id
 ) as gallery on true;
 
+grant select on public.tts_public_products to anon, authenticated;
 grant select on public.tts_public_products_with_goods_brand to anon, authenticated;

@@ -191,6 +191,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <label>Product pictures (JPG, PNG or WebP, max 10 MB each, up to 10 pictures)</label>
 <input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
 <small>Choose several pictures at once. When editing, new pictures are added to the existing gallery.</small>
+<div id="existingProductGallery" style="display:none;margin-top:12px"></div>
 </div>
 </div>
 
@@ -656,15 +657,50 @@ $("showPrice").checked=!!p.show_price;
 $("productFeatured").checked=!!p.is_featured;
 $("productActive").checked=!!p.is_active;
 $("formTitle").textContent="Edit Product"; $("saveProductBtn").textContent="Update Product";
+loadExistingProductGallery(p.id);
 $("productForm").scrollIntoView({behavior:"smooth"});
 }
 function resetProductForm() {
 $("saveProductForm").reset(); $("productId").value=""; if($("productImages")) $("productImages").value="";
+$("existingProductGallery").innerHTML=""; $("existingProductGallery").style.display="none";
 $("formTitle").textContent="Add New Product"; $("saveProductBtn").textContent="Save Product";
 }
 $("cancelEditBtn").addEventListener("click",resetProductForm);
 $("productSearch").addEventListener("input",renderProducts);
 $("refreshProducts").addEventListener("click",async()=>{await loadBrandsAndCategories();await loadProducts();});
+
+async function loadExistingProductGallery(productId) {
+const panel=$("existingProductGallery");
+panel.innerHTML="<strong>Saved additional pictures</strong><p>Loading pictures...</p>";
+panel.style.display="block";
+const {data,error}=await db.from("tts_product_images").select("id,image_url,sort_order").eq("product_id",productId).order("sort_order").order("created_at");
+if(error){panel.innerHTML="<strong>Saved additional pictures</strong><p>Could not load pictures: "+escapeHTML(error.message)+"</p>";return;}
+if(!data || !data.length){panel.innerHTML="<strong>Saved additional pictures</strong><p>No additional pictures saved.</p>";return;}
+panel.innerHTML="<strong>Saved additional pictures ("+data.length+")</strong><div style='display:flex;gap:10px;overflow-x:auto;padding:10px 0'>"+data.map((item,index)=>"<div style='min-width:120px;max-width:140px'><img src='"+escapeHTML(item.image_url)+"' alt='Product picture "+(index+1)+"' style='width:120px;height:90px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:6px'><small>Picture "+(index+1)+"</small><br><button type='button' class='danger' data-remove-gallery-image='"+item.id+"' style='margin-top:5px'>Remove</button></div>").join("")+"</div>";
+}
+$("existingProductGallery").addEventListener("click",async event=>{
+const button=event.target.closest("[data-remove-gallery-image]");
+if(!button)return;
+if(!confirm("Remove this picture from the product gallery? This cannot be undone."))return;
+button.disabled=true;button.textContent="Removing...";
+try{
+const {data,error}=await db.from("tts_product_images").select("id,image_url,product_id").eq("id",button.dataset.removeGalleryImage).single();
+if(error)throw error;
+const {data:product,error:productError}=await db.from("tts_products").select("image_url").eq("id",data.product_id).single();
+if(productError)throw productError;
+const {error:deleteError}=await db.from("tts_product_images").delete().eq("id",data.id);
+if(deleteError)throw deleteError;
+const marker="/storage/v1/object/public/tts-products/";
+const at=data.image_url.indexOf(marker);
+if(at>=0 && data.image_url!==product.image_url){
+const storagePath=decodeURIComponent(data.image_url.slice(at+marker.length).split("?")[0]);
+const {error:storageError}=await db.storage.from("tts-products").remove([storagePath]);
+if(storageError)notify("Picture record removed, but storage cleanup failed: "+storageError.message,true);
+}
+await loadExistingProductGallery($("productId").value);
+notify("Picture removed from the product gallery.");
+}catch(error){notify("Could not remove picture: "+error.message,true);button.disabled=false;button.textContent="Remove";}
+});
 
 function makeSlug(value) {
 return value.toLowerCase().trim()
@@ -767,10 +803,13 @@ if(!result.error) savedProductId = result.data.id;
 if(result.error) throw result.error;
 
 if(uploadedImages.length) {
+const {data:latestImages,error:latestError}=await db.from("tts_product_images").select("sort_order").eq("product_id",savedProductId).order("sort_order",{ascending:false}).limit(1);
+if(latestError) throw latestError;
+const nextSort=(latestImages?.[0]?.sort_order || 0)+1;
 const imageRows = uploadedImages.map((url,index)=>({
 product_id:savedProductId,
 image_url:url,
-sort_order:index+1
+sort_order:nextSort+index
 }));
 const {error:imageError} = await db.from("tts_product_images").insert(imageRows);
 if(imageError) throw imageError;
