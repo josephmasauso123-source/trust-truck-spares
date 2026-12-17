@@ -242,7 +242,8 @@ Product is active
 <tr>
 <th>Image</th>
 <th>Product</th>
-<th>Brand</th>
+<th>Truck Brand</th>
+<th>Goods Brand</th>
 <th>Price</th>
 <th>Status</th>
 <th>Actions</th>
@@ -518,7 +519,6 @@ goodsBrands = goodsBrandResult.data || [];
 categories = categoryResult.data || [];
 
 $("productBrand").innerHTML =
-'<option value="">Select brand</option>' +
 '<option value="">No truck brand</option>' + brands.map(item =>
 `<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
 ).join("");
@@ -651,7 +651,7 @@ $("productsTable").innerHTML = filtered.length ? filtered.map(p => `
 <button class="secondary" onclick="editProduct('${p.id}')">Edit</button>
 <button class="secondary" onclick="toggleProduct('${p.id}')">${p.is_active ? "Deactivate" : "Activate"}</button>
 </div></td>
-</tr>`).join("") : '<tr><td colspan="6" class="empty">No products found.</td></tr>';
+</tr>`).join("") : '<tr><td colspan="7" class="empty">No products found.</td></tr>';
 }
 function editProduct(id) {
 const p = products.find(x => x.id===id); if(!p) return;
