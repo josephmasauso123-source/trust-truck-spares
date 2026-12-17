@@ -114,7 +114,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 </div>
 <div class="panel">
 <h3>Welcome to your administration dashboard</h3>
-<p>Manage your truck spare parts catalogue and respond to customer enquiries from one place.</p>
+<p>Manage your spare parts catalogue, brands and customer enquiries from one place.</p>
 <button class="primary" onclick="showPage('products')">Manage Products</button>
 <button class="secondary" onclick="showPage('enquiries')">View Enquiries</button>
 </div>
@@ -133,7 +133,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 
 <div class="grid2">
 <div>
-<label>Truck brand *</label>
+<label>Brand *</label>
 <select id="productBrand" required></select>
 </div>
 <div>
@@ -236,7 +236,7 @@ Product is active
 <section id="brandsPage" class="hidden">
 <h2>Brand Management</h2>
 <div class="panel">
-<h3 id="brandFormTitle">Add Truck Brand</h3>
+<h3 id="brandFormTitle">Add Brand</h3>
 <form id="brandForm">
 <input type="hidden" id="brandId">
 <label>Brand name *</label>
@@ -737,8 +737,8 @@ const rows=brands.filter(x=>String(x.name||"").toLowerCase().includes(q));
 $("brandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editBrand('${x.id}')">Edit</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No brands found.</td></tr>';
 }
 function makeSlug(value){return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
-function editBrand(id){const x=brands.find(b=>b.id===id);if(!x)return;$("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Truck Brand";$("saveBrandBtn").textContent="Update Brand";}
-function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Truck Brand";$("saveBrandBtn").textContent="Save Brand";}
+function editBrand(id){const x=brands.find(b=>b.id===id);if(!x)return;$("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Brand";$("saveBrandBtn").textContent="Update Brand";}
+function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Brand";$("saveBrandBtn").textContent="Save Brand";}
 $("brandForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("brandId").value,name=$("brandName").value.trim();if(!name)return;const payload={name,slug:makeSlug(name)};const result=id?await db.from("tts_brands").update(payload).eq("id",id):await db.from("tts_brands").insert(payload);if(result.error){notify("Brand save failed: "+result.error.message,true);return;}notify("Brand saved.");clearBrandForm();await loadBrands();});
 $("clearBrandBtn").addEventListener("click",clearBrandForm);
 $("brandSearch").addEventListener("input",renderBrands);
