@@ -673,12 +673,26 @@ async function loadExistingProductGallery(productId) {
 const panel=$("existingProductGallery");
 panel.innerHTML="<strong>Saved additional pictures</strong><p>Loading pictures...</p>";
 panel.style.display="block";
-const {data,error}=await db.from("tts_product_images").select("id,image_url,sort_order").eq("product_id",productId).order("sort_order").order("created_at");
+const {data,error}=await db.from("tts_product_images").select("id,image_url,title,description,sort_order").eq("product_id",productId).order("sort_order").order("created_at");
 if(error){panel.innerHTML="<strong>Saved additional pictures</strong><p>Could not load pictures: "+escapeHTML(error.message)+"</p>";return;}
 if(!data || !data.length){panel.innerHTML="<strong>Saved additional pictures</strong><p>No additional pictures saved.</p>";return;}
-panel.innerHTML="<strong>Saved additional pictures ("+data.length+")</strong><div style='display:flex;gap:10px;overflow-x:auto;padding:10px 0'>"+data.map((item,index)=>"<div style='min-width:120px;max-width:140px'><img src='"+escapeHTML(item.image_url)+"' alt='Product picture "+(index+1)+"' style='width:120px;height:90px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:6px'><small>Picture "+(index+1)+"</small><br><button type='button' class='danger' data-remove-gallery-image='"+item.id+"' style='margin-top:5px'>Remove</button></div>").join("")+"</div>";
+panel.innerHTML="<strong>Saved additional pictures ("+data.length+")</strong><p>Picture titles and descriptions are optional.</p><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:10px 0'>"+data.map((item,index)=>"<div style='min-width:0;border:1px solid #ddd;border-radius:9px;padding:10px'><img src='"+escapeHTML(item.image_url)+"' alt='Product picture "+(index+1)+"' style='width:100%;height:125px;object-fit:contain;background:#fff;border-radius:6px'><small>Picture "+(index+1)+"</small><label style='display:block;margin-top:7px'>Picture title (optional)<input type='text' maxlength='120' data-gallery-title='"+item.id+"' value='"+escapeHTML(item.title||"")+"' placeholder='e.g. Upper mounting point' style='width:100%'></label><label style='display:block;margin-top:5px'>Description (optional)<textarea maxlength='500' data-gallery-description='"+item.id+"' placeholder='Explain what this picture shows' style='width:100%;min-height:65px'>"+escapeHTML(item.description||"")+"</textarea></label><button type='button' class='primary' data-save-gallery-details='"+item.id+"' style='margin-top:7px'>Save details</button><button type='button' class='danger' data-remove-gallery-image='"+item.id+"' style='margin:7px 0 0 6px'>Remove picture</button></div>").join("")+"</div>";
 }
 $("existingProductGallery").addEventListener("click",async event=>{
+const saveButton=event.target.closest("[data-save-gallery-details]");
+if(saveButton){
+const imageId=saveButton.dataset.saveGalleryDetails;
+const title=$("existingProductGallery").querySelector("[data-gallery-title='"+imageId+"']").value.trim();
+const description=$("existingProductGallery").querySelector("[data-gallery-description='"+imageId+"']").value.trim();
+saveButton.disabled=true;saveButton.textContent="Saving...";
+try{
+const {error}=await db.from("tts_product_images").update({title:title||null,description:description||null}).eq("id",imageId);
+if(error)throw error;
+notify("Picture details saved.");
+}catch(error){notify("Could not save picture details: "+error.message,true);}
+finally{saveButton.disabled=false;saveButton.textContent="Save details";}
+return;
+}
 const button=event.target.closest("[data-remove-gallery-image]");
 if(!button)return;
 if(!confirm("Remove this picture from the product gallery? This cannot be undone."))return;

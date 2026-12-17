@@ -1,5 +1,8 @@
--- Trust Truck Spares: multiple product pictures and public gallery view
--- Run once in Supabase SQL Editor. Existing image_url values remain intact.
+-- Trust Truck Spares: product gallery metadata and public gallery view
+-- Run in Supabase SQL Editor. Existing image URLs and product records remain intact.
+ALTER TABLE public.tts_product_images
+  ADD COLUMN IF NOT EXISTS title text,
+  ADD COLUMN IF NOT EXISTS description text;
 
 create table if not exists public.tts_product_images (
   id uuid primary key default gen_random_uuid(),
@@ -65,7 +68,14 @@ left join public.tts_products as source_products
 left join public.tts_goods_brands as goods_brands
   on goods_brands.id = source_products.goods_brand_id
 left join lateral (
-  select jsonb_agg(image.image_url order by image.sort_order, image.created_at) as images
+  select jsonb_agg(
+    jsonb_build_object(
+      'image_url', image.image_url,
+      'title', image.title,
+      'description', image.description
+    )
+    order by image.sort_order, image.created_at
+  ) as images
   from public.tts_product_images as image
   where image.product_id = public_products.id
 ) as gallery on true;
