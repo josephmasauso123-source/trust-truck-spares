@@ -684,13 +684,15 @@ if(!button)return;
 if(!confirm("Remove this picture from the product gallery? This cannot be undone."))return;
 button.disabled=true;button.textContent="Removing...";
 try{
-const {data,error}=await db.from("tts_product_images").select("id,image_url").eq("id",button.dataset.removeGalleryImage).single();
+const {data,error}=await db.from("tts_product_images").select("id,image_url,product_id").eq("id",button.dataset.removeGalleryImage).single();
 if(error)throw error;
+const {data:product,error:productError}=await db.from("tts_products").select("image_url").eq("id",data.product_id).single();
+if(productError)throw productError;
 const {error:deleteError}=await db.from("tts_product_images").delete().eq("id",data.id);
 if(deleteError)throw deleteError;
 const marker="/storage/v1/object/public/tts-products/";
 const at=data.image_url.indexOf(marker);
-if(at>=0){
+if(at>=0 && data.image_url!==product.image_url){
 const storagePath=decodeURIComponent(data.image_url.slice(at+marker.length).split("?")[0]);
 const {error:storageError}=await db.storage.from("tts-products").remove([storagePath]);
 if(storageError)notify("Picture record removed, but storage cleanup failed: "+storageError.message,true);
