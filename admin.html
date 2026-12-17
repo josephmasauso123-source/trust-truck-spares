@@ -659,7 +659,7 @@ $("productId").value=p.id; $("productName").value=p.name || "";
 $("productBrand").value=p.brand_id || ""; $("productGoodsBrand").value=p.goods_brand_id || ""; $("productCategory").value=p.category_id || "";
 $("productPartNumber").value=p.part_number || ""; $("productPrice").value=p.price ?? "";
 $("productDescription").value=p.description || ""; $("productAvailability").value =
-    product.availability || "contact_for_availability";
+    p.availability || "contact_for_availability";
 $("showPrice").checked=!!p.show_price;
 $("productFeatured").checked=!!p.is_featured;
 $("productActive").checked=!!p.is_active;
