@@ -502,7 +502,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
     ? (pictures.length ? `<div class="product-gallery" aria-label="Product photos">${pictures.map(url=>`<img src="${safe(url)}" alt="${safe(p.name)}" loading="lazy">`).join("")}</div>` : "")
     : (pictures.length ? `<img class="category-photo" src="${safe(pictures[0])}" alt="${safe(p.name)}" loading="lazy">` : "");
   return `
-    <article class="category" data-product-id="${safe(p.id)}">
+    <article class="category" data-product-id="${safe(p.id)}" data-gallery="${safe(JSON.stringify(pictures))}">
       ${photoMarkup}
       ${(p.brand || p.goods_brand) ? `<div class="number">${[p.brand ? "Truck: " + safe(p.brand) : "",p.goods_brand ? "Goods: " + safe(p.goods_brand) : ""].filter(Boolean).join(" · ")}</div>` : ""}
       <h3>${safe(p.name)}</h3>
@@ -642,8 +642,27 @@ enquiryForm.addEventListener("submit", async function(event) {
   const close = document.getElementById("closeProductModal");
 
   function openProduct(card) {
-    const product = products.find(item => item.id === card.dataset.productId);
-    details.innerHTML = product ? productCard(product,true) : card.innerHTML;
+    const copy = card.cloneNode(true);
+    let pictures = [];
+    try { pictures = JSON.parse(card.dataset.gallery || "[]"); } catch (_) {}
+    const oldPhoto = copy.querySelector(".category-photo");
+    if(oldPhoto) oldPhoto.remove();
+    if(pictures.length) {
+      const gallery = document.createElement("div");
+      gallery.className = "product-gallery";
+      gallery.setAttribute("aria-label","Swipe through product photos");
+      pictures.forEach((url,index) => {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = (copy.querySelector("h3")?.textContent || "Product") + " photo " + (index+1);
+        img.loading = "lazy";
+        gallery.appendChild(img);
+      });
+      const heading = copy.querySelector("h3");
+      copy.insertBefore(gallery,heading || copy.firstChild);
+    }
+    details.innerHTML = "";
+    details.appendChild(copy);
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
   }
