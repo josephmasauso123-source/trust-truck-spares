@@ -290,6 +290,19 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
       </div>
     </section>
 
+<section id="goods-brands" class="soft">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Goods manufacturers</div>
+      <h2 class="section-title">Goods Brands</h2>
+      <p>Explore the brands behind the goods and components we supply. These are listed separately from truck manufacturers.</p>
+    </div>
+    <div id="goodsBrandGrid" class="brand-grid" aria-live="polite">
+      <p id="goodsBrandStatus">Loading goods brands...</p>
+    </div>
+  </div>
+</section>
+
 <section id="featured" style="display:none">
   <div class="container">
     <div class="section-head">
@@ -474,6 +487,23 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
   const brandFilter = document.getElementById("catalogueBrand");
   const categoryFilter = document.getElementById("catalogueCategory");
 
+  const goodsBrandGrid = document.getElementById("goodsBrandGrid");
+  const goodsBrandStatus = document.getElementById("goodsBrandStatus");
+
+  async function loadGoodsBrands(){
+    try {
+      const {data,error}=await db.from("tts_goods_brands").select("name").order("name");
+      if(error) throw error;
+      const rows=data||[];
+      goodsBrandGrid.innerHTML=rows.length
+        ? rows.map(item=>`<div class="brand-card"><strong>${safe(item.name)}</strong><span>GOODS BRAND</span></div>`).join("")
+        : "<p>No goods brands have been added yet.</p>";
+    } catch(error) {
+      console.error("Goods brands loading error:",error);
+      goodsBrandGrid.innerHTML="<p>Goods brands are temporarily unavailable.</p>";
+    }
+  }
+
   let products = [];
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -482,6 +512,7 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
   })[c]);
 
   // The eight supported truck brands are rendered directly so this page does not depend on a database request.
+  await loadGoodsBrands();
 
 
 
