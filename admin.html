@@ -188,7 +188,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 </select>
 </div>
 <div>
-<label>Product pictures (JPG, PNG or WebP, max 5 MB each, up to 10 pictures)</label>
+<label>Product pictures (JPG, PNG or WebP, max 10 MB each, up to 10 pictures)</label>
 <input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
 <small>Choose several pictures at once. When editing, new pictures are added to the existing gallery.</small>
 </div>
@@ -685,8 +685,8 @@ if(!allowed.includes(file.type)) {
 throw new Error("Only JPG, PNG and WebP images are allowed.");
 }
 
-if(file.size > 5*1024*1024) {
-throw new Error("Image must not exceed 5 MB.");
+if(file.size > 10*1024*1024) {
+throw new Error("Image must not exceed 10 MB.");
 }
 
 const extension = file.type==="image/jpeg"
