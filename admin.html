@@ -779,7 +779,7 @@ if(uploadedImages.length) {
 const imageRows = uploadedImages.map((url,index)=>({
 product_id:savedProductId,
 image_url:url,
-sort_order:index
+sort_order:Date.now()+index
 }));
 const {error:imageError} = await db.from("tts_product_images").insert(imageRows);
 if(imageError) throw imageError;
