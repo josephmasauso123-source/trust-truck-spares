@@ -26,6 +26,8 @@ button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:b
 .secondary{background:#e7edf3;color:var(--navy)}
 .topbar{background:var(--navy);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .topbar h2{margin:0;font-size:19px}
+.topbar .admin-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.topbar .admin-brand img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
 .topbar small{color:#c7d5e3}
 .container{max-width:1200px;margin:auto;padding:20px}
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -101,9 +103,10 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 
 <div id="dashboard" class="hidden">
 <header class="topbar">
-<div>
-<h2>TRUST TRUCK SPARES</h2>
-<small>Administration Panel</small>
+<div class="admin-brand">
+<img src="tts-logo.svg" alt="Trust Truck Spares logo">
+<div><h2>TRUST TRUCK SPARES</h2>
+<small>Administration Panel</small></div>
 </div>
 <button class="danger" id="logoutBtn">Sign Out</button>
 </header>
