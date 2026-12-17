@@ -150,8 +150,12 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 
 <div class="grid2">
 <div>
-<label>Brand *</label>
-<select id="productBrand" required></select>
+<label>Truck Brand (optional)</label>
+<select id="productBrand"><option value="">No truck brand</option></select>
+</div>
+<div>
+<label>Goods Brand (optional)</label>
+<select id="productGoodsBrand"><option value="">No goods brand</option></select>
 </div>
 <div>
 <label>Category *</label>
@@ -378,6 +382,7 @@ const db = window.supabase.createClient(
 
 let products = [];
 let brands = [];
+let goodsBrands = [];
 let categories = [];
 let enquiries = [];
 let currentUser = null;
@@ -498,20 +503,28 @@ loginNotify("You have signed out.");
 });
 
 async function loadBrandsAndCategories() {
-const [brandResult,categoryResult] = await Promise.all([
+const [brandResult,goodsBrandResult,categoryResult] = await Promise.all([
 db.from("tts_brands").select("*").order("name"),
+db.from("tts_goods_brands").select("*").order("name"),
 db.from("tts_categories").select("*").order("name")
 ]);
 
 if(brandResult.error) throw brandResult.error;
+if(goodsBrandResult.error) throw goodsBrandResult.error;
 if(categoryResult.error) throw categoryResult.error;
 
 brands = brandResult.data || [];
+goodsBrands = goodsBrandResult.data || [];
 categories = categoryResult.data || [];
 
 $("productBrand").innerHTML =
 '<option value="">Select brand</option>' +
-brands.map(item =>
+'<option value="">No truck brand</option>' + brands.map(item =>
+`<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
+).join("");
+
+$("productGoodsBrand").innerHTML =
+'<option value="">No goods brand</option>' + goodsBrands.map(item =>
 `<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
 ).join("");
 
@@ -623,13 +636,15 @@ function renderProducts() {
 const query = $("productSearch")?.value?.toLowerCase() || "";
 const filtered = products.filter(p => {
 const brand = brands.find(b => b.id === p.brand_id)?.name || "";
-return [p.name,p.part_number,brand].some(v => String(v || "").toLowerCase().includes(query));
+const goodsBrand = goodsBrands.find(b => b.id === p.goods_brand_id)?.name || "";
+return [p.name,p.part_number,brand,goodsBrand].some(v => String(v || "").toLowerCase().includes(query));
 });
 $("productsTable").innerHTML = filtered.length ? filtered.map(p => `
 <tr>
 <td>${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="">` : "—"}</td>
 <td><strong>${escapeHTML(p.name)}</strong><br><small>${escapeHTML(p.part_number || "")}</small></td>
 <td>${escapeHTML(brands.find(b => b.id===p.brand_id)?.name || "—")}</td>
+<td>${escapeHTML(goodsBrands.find(b => b.id===p.goods_brand_id)?.name || "—")}</td>
 <td>${p.show_price && p.price != null ? "K"+Number(p.price).toFixed(2) : "Hidden"}</td>
 <td><span class="badge">${p.is_active ? "Active" : "Inactive"}</span></td>
 <td><div class="actions">
@@ -641,7 +656,7 @@ $("productsTable").innerHTML = filtered.length ? filtered.map(p => `
 function editProduct(id) {
 const p = products.find(x => x.id===id); if(!p) return;
 $("productId").value=p.id; $("productName").value=p.name || "";
-$("productBrand").value=p.brand_id || ""; $("productCategory").value=p.category_id || "";
+$("productBrand").value=p.brand_id || ""; $("productGoodsBrand").value=p.goods_brand_id || ""; $("productCategory").value=p.category_id || "";
 $("productPartNumber").value=p.part_number || ""; $("productPrice").value=p.price ?? "";
 $("productDescription").value=p.description || ""; $("productAvailability").value =
     product.availability || "contact_for_availability";
@@ -718,7 +733,6 @@ const name = $("productName").value.trim();
 const priceText = $("productPrice").value;
 
 if(!name) throw new Error("Product name is required.");
-if(!$("productBrand").value) throw new Error("Select a truck brand.");
 if(!$("productCategory").value) throw new Error("Select a category.");
 
 if(priceText!=="" && Number(priceText)<0) {
@@ -738,7 +752,8 @@ imageUrl = await uploadProductImage(file);
 const payload = {
 name:name,
 slug:makeSlug(name),
-brand_id:$("productBrand").value,
+brand_id:$("productBrand").value || null,
+goods_brand_id:$("productGoodsBrand").value || null,
 category_id:$("productCategory").value,
 part_number:$("productPartNumber").value.trim() || null,
 description:$("productDescription").value.trim() || null,
