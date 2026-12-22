@@ -247,6 +247,7 @@ body[data-page="about"] #customer-enquiry{display:none!important}
           <div class="hero-actions">
             <a class="btn btn-red" href="products.html">Explore Our Products</a>
             <a class="btn btn-outline" href="https://wa.me/260978616468" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+            <a class="btn btn-outline" href="mailto:trustspares@live.com?subject=Product%20enquiry&body=Hello%20Trust%20Truck%20Spares%2C%20I%20would%20like%20to%20make%20an%20enquiry.">Enquire by Email</a>
           </div>
         </div>
         <div class="hero-panel">
@@ -503,6 +504,7 @@ body[data-page="about"] #customer-enquiry{display:none!important}
          href="https://wa.me/260978616468?text=${message}">
          Enquire on WhatsApp
       </a>
+       <a class="btn btn-outline" href="mailto:trustspares@live.com?subject=${encodeURIComponent("Product enquiry: "+p.name)}&body=${message}">Enquire by Email</a>
     </article>`;
 }
 
