@@ -437,6 +437,11 @@ return String(value ?? "").replace(/[&<>"']/g, char => ({
 })[char]);
 }
 
+// Share the admin client and helpers with the separately loaded standards editor script.
+window.ttsAdminDb = db;
+window.ttsAdminGet = id => document.getElementById(id);
+window.ttsAdminEscapeHTML = escapeHTML;
+
 function describeAdminError(error) {
 const details = [];
 if (error?.message) details.push(error.message);
@@ -1395,6 +1400,14 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
 <script>
 /* Flexible product standards editor: battery, oil, manufacturer and general specifications. */
 (function(){
+  // This editor is in a separate script tag, so use the explicit shared admin bridge.
+  const $=window.ttsAdminGet;
+  const db=window.ttsAdminDb;
+  const escapeHTML=window.ttsAdminEscapeHTML;
+  if(!db || !$ || !escapeHTML) {
+    console.error("Product standards editor could not connect to the admin dashboard.");
+    return;
+  }
   const form=$("productForm");
   const panel=document.createElement("div");
   panel.className="panel";
