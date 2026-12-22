@@ -585,7 +585,23 @@ function render() {
     products = data || [];
     variants = optionRows || [];
     parentById = new Map(products.map(product => [product.id, product]));
-    catalogueProducts = [...products, ...variants];
+
+    // Keep the catalogue alphabetic while placing each parent's options directly after it.
+    const alphabetical = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" });
+    const variantsByParent = new Map();
+    variants.forEach(option => {
+      if (!variantsByParent.has(option.parent_product_id)) variantsByParent.set(option.parent_product_id, []);
+      variantsByParent.get(option.parent_product_id).push(option);
+    });
+    catalogueProducts = [];
+    [...products].sort(alphabetical).forEach(parent => {
+      catalogueProducts.push(parent);
+      const childOptions = (variantsByParent.get(parent.id) || []).sort(alphabetical);
+      catalogueProducts.push(...childOptions);
+      variantsByParent.delete(parent.id);
+    });
+    // Keep any orphaned options visible at the end rather than silently hiding them.
+    [...variantsByParent.values()].flat().sort(alphabetical).forEach(option => catalogueProducts.push(option));
 
     const productIds = products.map(p=>p.id).filter(Boolean);
     standardsByProduct = new Map();
