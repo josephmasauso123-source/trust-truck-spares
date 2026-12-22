@@ -524,12 +524,21 @@ body[data-page="products"] #customer-enquiry{display:none!important}
     </article>`;
 }
 
-function renderFeatured() {
+function renderFeatured(activeProducts = products) {
   const section = document.getElementById("featured");
   const featuredGrid = document.getElementById("featuredProductGrid");
+  const hasActiveFilter = Boolean(
+    search.value.trim() || brandFilter.value || goodsBrandFilter.value || categoryFilter.value
+  );
 
-  const featured = products.filter(p => p.is_featured === true);
+  // Do not show an unfiltered featured list beside a filtered brand/category result.
+  if (hasActiveFilter) {
+    section.style.display = "none";
+    featuredGrid.innerHTML = "";
+    return;
+  }
 
+  const featured = activeProducts.filter(p => p.is_featured === true);
   section.style.display = featured.length ? "" : "none";
   featuredGrid.innerHTML = featured.map(productCard).join("");
 }
@@ -552,7 +561,7 @@ function render() {
     ? filtered.map(productCard).join("")
     : "<p>No matching products found.</p>";
 
-  renderFeatured();
+  renderFeatured(filtered);
   }
   try {
     const { data, error } = await db
