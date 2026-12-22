@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d91"><meta name="robots" content="index,follow">
+<title>Truck Brand Parts | Trust Truck Spares</title>
+<meta name="description" content="Browse truck spare parts by manufacturer at Trust Truck Spares in Lusaka, Zambia.">
+<style>
+:root{--blue:#244da8;--dark:#102b66;--red:#a52b32;--ink:#172033;--muted:#647084;--line:#e5e9f1}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.6;background:#f5f7fb}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5} .wrap{width:min(1120px,calc(100% - 32px));margin:auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0}header img{width:58px;height:58px;object-fit:contain}
+a{color:var(--blue);text-decoration:none;font-weight:700}.hero{background:linear-gradient(120deg,#102b66,#244da8);color:white;padding:48px 0}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:8px 0}.hero p{color:#e0e9ff;margin:0}
+main{padding:32px 0}.tools{display:flex;gap:10px;margin:0 0 20px;flex-wrap:wrap}.tools input{flex:1;min-width:220px;padding:13px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 8px 24px #1227530a}
+.card img{width:100%;height:210px;object-fit:contain;background:white;border-radius:10px}.card h2{font-size:19px;color:var(--dark);margin:12px 0 5px}.card p{font-size:14px;color:var(--muted);margin:5px 0}
+.btn{display:inline-block;background:var(--red);color:white;border-radius:24px;padding:11px 16px;margin-top:10px}
+footer{background:#0c1d42;color:#dce5fb;padding:24px 0;margin-top:35px;font-size:13px}
+</style></head><body>
+<header><div class="wrap"><a href="index.html"><img src="tts-logo.svg" alt="Trust Truck Spares"></a><a href="brands.html">← All Truck Brands</a></div></header>
+<section class="hero"><div class="wrap"><div>TRUCK MANUFACTURER CATALOGUE</div><h1 id="brandTitle">Truck Brand Parts</h1><p id="brandIntro">Browse available parts for this truck manufacturer.</p></div></section>
+<main class="wrap"><div class="tools"><input id="search" type="search" placeholder="Search this brand's products or part number..."></div><p id="status">Loading products...</p><div id="products" class="grid"></div></main>
+<footer><div class="wrap">Trust Truck Spares Limited · Plot 8486, Lumumba Road, Lusaka, Zambia · +260 97 861 6468 · trustspares@live.com</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+const db=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2");
+const brand=new URLSearchParams(location.search).get("brand")||"";
+const title=document.getElementById("brandTitle"),intro=document.getElementById("brandIntro"),status=document.getElementById("status"),grid=document.getElementById("products"),search=document.getElementById("search");
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if(!brand){status.textContent="No truck brand was selected. Please return to Truck Brands.";return;}
+title.textContent=brand+" Truck Parts";intro.textContent="Browse products listed for "+brand+" and contact Trust Truck Spares for availability and pricing.";document.title=brand+" Truck Parts | Trust Truck Spares";
+let rows=[];
+function render(){
+const q=search.value.trim().toLowerCase();
+const filtered=rows.filter(p=>!q||[p.name,p.part_number,p.category,p.description,p.goods_brand].some(v=>String(v||"").toLowerCase().includes(q)));
+status.textContent=filtered.length+" products found for "+brand+".";
+grid.innerHTML=filtered.length?filtered.map(p=>'<article class="card">'+(p.image_url?'<a href="product.html?id='+encodeURIComponent(p.id)+'"><img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy"></a>':'')+'<h2><a href="product.html?id='+encodeURIComponent(p.id)+'">'+safe(p.name)+'</a></h2><p>'+safe(p.category||"")+'</p>'+(p.part_number?'<p>Part No: '+safe(p.part_number)+'</p>':"")+(p.goods_brand?'<p>Goods brand: '+safe(p.goods_brand)+'</p>':"")+'<p>'+safe(p.description||"")+'</p>'+(p.show_price&&p.price!==null?'<p><strong>ZMW '+Number(p.price).toFixed(2)+'</strong></p>':"")+'<a class="btn" href="product.html?id='+encodeURIComponent(p.id)+'">View Product</a></article>').join(""):"<p>No products are currently listed for this truck brand. Please contact us for assistance.</p>";
+}
+try{
+const {data,error}=await db.from("tts_public_products_with_goods_brand").select("*").eq("brand",brand).order("name");
+if(error)throw error;rows=data||[];render();
+}catch(e){console.error(e);status.textContent="Could not load this brand's products. Please try again later.";}
+search.addEventListener("input",render);
+})();
+</script></body></html>
