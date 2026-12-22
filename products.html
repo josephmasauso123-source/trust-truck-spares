@@ -97,6 +97,14 @@
     margin: 0;
     box-sizing: border-box;
     }
+    .catalogue-options { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+    .catalogue-options h4 { margin:0 0 10px; color:var(--blue-dark); font-size:15px; }
+    .catalogue-option { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-top:1px solid #edf0f5; }
+    .catalogue-option:first-of-type { border-top:0; }
+    .catalogue-option small { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+    .catalogue-option .btn { display:inline-block; margin-top:7px; white-space:nowrap; }
+    .catalogue-option strong { display:block; font-size:13px; color:var(--blue-dark); }
+    @media(max-width:520px){.catalogue-option{align-items:flex-start;flex-direction:column}.catalogue-option>div:last-child{width:100%}}
     .category .number { color: var(--red); font-weight: 900; font-size: 12px; letter-spacing: 1px; }
     .category h3 { margin: 12px 0 7px; color: var(--blue-dark); font-size: 20px; }
     .category p { color: var(--muted); font-size: 14px; margin: 0; }
@@ -486,6 +494,8 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   const categoryFilter = document.getElementById("catalogueCategory");
 
   let products = [];
+  let variants = [];
+  let variantsByParent = new Map();
   let standardsByProduct = new Map();
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -509,6 +519,26 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   const photoMarkup = showGallery
     ? (pictures.length ? `<div class="product-gallery" aria-label="Product photos">${pictures.map((item,index)=>`<img src="${safe(item.url)}" data-photo-index="${index}" alt="${safe(item.title || p.name)}" loading="lazy">`).join("")}</div>` : "")
     : (pictures.length ? `<img class="category-photo" src="${safe(pictures[0].url)}" alt="${safe(p.name)}" loading="lazy">` : "");
+  const childOptions = variantsByParent.get(p.id) || [];
+  const optionsMarkup = childOptions.length ? `
+    <section class="catalogue-options" aria-label="Available product options">
+      <h4>Available Options (${childOptions.length})</h4>
+      ${childOptions.map(option => {
+        const optionPrice = option.show_price && option.price !== null
+          ? `<strong>ZMW ${Number(option.price).toFixed(2)}</strong>` : "";
+        const optionAvailability = {
+          in_stock:"In Stock", on_order:"On Order", out_of_stock:"Out of Stock",
+          contact_for_availability:"Contact for Availability"
+        }[option.availability] || "Contact for Availability";
+        return `<div class="catalogue-option">
+          <div><strong>${safe(option.name)}</strong>
+          ${option.part_number ? `<small>Part No: ${safe(option.part_number)}</small>` : ""}
+          ${option.brand || option.goods_brand ? `<small>${[option.brand ? "Truck: " + safe(option.brand) : "", option.goods_brand ? "Goods: " + safe(option.goods_brand) : ""].filter(Boolean).join(" · ")}</small>` : ""}
+          <small>${safe(optionAvailability)}</small></div>
+          <div>${optionPrice}<a class="btn btn-outline" href="product.html?id=${encodeURIComponent(option.id)}">View Option</a></div>
+        </div>`;
+      }).join("")}
+    </section>` : "";
   return `
     <article class="category" data-product-id="${safe(p.id)}" data-gallery="${safe(JSON.stringify(pictures))}">
       ${photoMarkup}
@@ -564,14 +594,21 @@ function render() {
   renderFeatured(filtered);
   }
   try {
-    const { data, error } = await db
-      .from("tts_public_main_products")
-      .select("*")
-      .order("name");
+    const [{ data, error }, { data: optionRows, error: optionError }] = await Promise.all([
+      db.from("tts_public_main_products").select("*").order("name"),
+      db.from("tts_public_product_variants").select("*").order("name")
+    ]);
 
     if (error) throw error;
+    if (optionError) throw optionError;
 
     products = data || [];
+    variants = optionRows || [];
+    variantsByParent = new Map();
+    variants.forEach(option => {
+      if (!variantsByParent.has(option.parent_product_id)) variantsByParent.set(option.parent_product_id, []);
+      variantsByParent.get(option.parent_product_id).push(option);
+    });
 
     const productIds = products.map(p=>p.id).filter(Boolean);
     standardsByProduct = new Map();
@@ -599,7 +636,7 @@ const enquiryForm = document.getElementById("customerEnquiryForm");
 const enquiryMessage = document.getElementById("enquiryFormMessage");
 const submitButton = document.getElementById("submitEnquiry");
 
-products.forEach(p => {
+[...products, ...variants].forEach(p => {
   enquiryProduct.add(new Option(
     p.name + (p.part_number ? " (" + p.part_number + ")" : ""),
     p.id
