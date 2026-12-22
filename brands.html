@@ -213,9 +213,25 @@ body[data-page="brands"] main > #featured{display:none!important}
 body[data-page="brands"] main > #products{display:none!important}
 body[data-page="brands"] main > #contact{display:none!important}
 body[data-page="brands"] #customer-enquiry{display:none!important}
+/* Brand navigation opens one directory at a time. */
+body[data-page="brands"][data-brand-view="goods"] main > #brands{display:none!important}
+body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:none!important}
 </style>
 </head>
 <body data-page="brands">
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const requested = (params.get("view") || "").toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      const view = requested === "goods" || hash === "#goods-brands"
+        ? "goods"
+        : requested === "truck" || hash === "#brands"
+          ? "truck"
+          : "both";
+      document.body.dataset.brandView = view;
+    })();
+  </script>
   <div class="topbar">
     <div class="container">
       <span>Plot 8486, Lumumba Road, Lusaka, Zambia</span>
