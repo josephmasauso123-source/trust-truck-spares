@@ -863,8 +863,23 @@ notify("Picture removed from the product gallery.");
 
 function makeSlug(value) {
 return value.toLowerCase().trim()
+.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
 .replace(/[^a-z0-9]+/g,"-")
 .replace(/^-|-$/g,"");
+}
+
+async function makeUniqueProductSlug(value, currentId = "") {
+const base = makeSlug(value) || "product";
+const {data:existing,error} = await db.from("tts_products")
+.select("id").eq("slug",base).limit(1);
+if(error) throw error;
+if(!existing?.length || existing[0].id === currentId) return base;
+
+// Same product names are allowed. Give every colliding record its own URL slug.
+const suffix = (typeof crypto !== "undefined" && crypto.randomUUID)
+? crypto.randomUUID().replace(/-/g,"").slice(0,10)
+: Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+return base + "-" + suffix;
 }
 
 async function uploadProductImage(file) {
@@ -947,9 +962,12 @@ saveStage = "uploading product pictures";
 for(const file of selectedFiles) uploadedImages.push(await uploadProductImage(file));
 if(!imageUrl && uploadedImages.length) imageUrl = uploadedImages[0];
 
+saveStage = "checking product URL slug";
+const uniqueSlug = await makeUniqueProductSlug(name,id);
+
 const payload = {
 name:name,
-slug:makeSlug(name),
+slug:uniqueSlug,
 brand_id:$("productBrand").value || null,
 goods_brand_id:$("productGoodsBrand").value || null,
 category_id:$("productCategory").value,
