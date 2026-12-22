@@ -565,7 +565,7 @@ function render() {
   }
   try {
     const { data, error } = await db
-      .from("tts_public_products_with_goods_brand")
+      .from("tts_public_main_products")
       .select("*")
       .order("name");
 

@@ -148,6 +148,9 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 
 <label>Product name *</label>
 <input id="productName" required placeholder="e.g. Heavy Duty Brake Drum">
+<label>Belongs under main product (optional)</label>
+<select id="productParent"><option value="">This is a main product</option></select>
+<small>Choose a main product to add this as an option or variation, such as Standard, Premium or OEM Brake Pads.</small>
 
 <div class="grid2">
 <div>
@@ -749,6 +752,7 @@ async function loadProducts() {
         }
 
         products = data || [];
+        renderParentProductOptions();
         renderProducts();
         await loadStats();
 
@@ -758,6 +762,13 @@ async function loadProducts() {
         notify("DIAGNOSTIC ERROR: " + error.message, true);
     }
   }
+
+function renderParentProductOptions(selectedId = "") {
+const currentId = $("productId").value;
+const parents = products.filter(p => !p.parent_product_id && p.id !== currentId);
+$("productParent").innerHTML = '<option value="">This is a main product</option>' + parents.map(p => '<option value="' + escapeHTML(p.id) + '">' + escapeHTML(p.name) + (p.part_number ? ' · ' + escapeHTML(p.part_number) : '') + '</option>').join("");
+$("productParent").value = selectedId || "";
+}
 
 function renderProducts() {
 const query = $("productSearch")?.value?.toLowerCase() || "";
@@ -782,7 +793,7 @@ $("productsTable").innerHTML = filtered.length ? filtered.map(p => `
 }
 function editProduct(id) {
 const p = products.find(x => x.id===id); if(!p) return;
-$("productId").value=p.id; $("productName").value=p.name || "";
+$("productId").value=p.id; renderParentProductOptions(p.parent_product_id || ""); $("productName").value=p.name || "";
 $("productBrand").value=p.brand_id || ""; $("productGoodsBrand").value=p.goods_brand_id || ""; $("productCategory").value=p.category_id || "";
 $("productPartNumber").value=p.part_number || ""; $("productPrice").value=p.price ?? "";
 $("productDescription").value=p.description || ""; $("productAvailability").value =
@@ -795,7 +806,7 @@ loadExistingProductGallery(p.id);
 $("productForm").scrollIntoView({behavior:"smooth"});
 }
 function resetProductForm() {
-$("saveProductForm").reset(); $("productId").value=""; if($("productImages")) $("productImages").value="";
+$("saveProductForm").reset(); $("productId").value=""; renderParentProductOptions(); if($("productImages")) $("productImages").value="";
 $("existingProductGallery").innerHTML=""; $("existingProductGallery").style.display="none";
 $("formTitle").textContent="Add New Product"; $("saveProductBtn").textContent="Save Product";
 }
@@ -911,6 +922,7 @@ const name = $("productName").value.trim();
 const priceText = $("productPrice").value;
 
 if(!name) throw new Error("Product name is required.");
+if($("productParent").value && $("productParent").value === id) throw new Error("A product cannot be its own parent.");
 if(!$("productCategory").value) throw new Error("Select a category.");
 
 if(priceText!=="" && Number(priceText)<0) {
@@ -948,7 +960,8 @@ show_price:$("showPrice").checked,
 is_featured:$("productFeatured").checked,
 availability:$("productAvailability").value,
 image_url:imageUrl,
-is_active:$("productActive").checked
+is_active:$("productActive").checked,
+parent_product_id:$("productParent").value || null
 };
 
 let result;
