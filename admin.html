@@ -342,6 +342,25 @@ Product is active
 <p id="siteContentMessage" role="status"></p>
 </form>
 </div>
+<div class="panel" style="margin-top:18px">
+<h3>Public Contact Details</h3>
+<p>These details control the phone, WhatsApp and email contact links shown across the public website.</p>
+<form id="siteContactForm">
+<label>WhatsApp number (international format, digits only) *</label>
+<input id="siteWhatsAppNumber" required maxlength="20" placeholder="260978616468">
+<label>Phone number (include + and country code) *</label>
+<input id="sitePhoneNumber" required maxlength="24" placeholder="+260978616468">
+<label>Enquiry email *</label>
+<input id="siteEnquiryEmail" type="email" required maxlength="160" placeholder="trustspares@live.com">
+<label>Company address *</label>
+<textarea id="siteCompanyAddress" rows="2" maxlength="250" required placeholder="Plot 8486 Lumumba Road, Lusaka, Zambia"></textarea>
+<div class="form-actions">
+<button class="primary" type="submit" id="saveSiteContactBtn">Save Contact Details</button>
+<button class="secondary" type="button" id="reloadSiteContactBtn">Reload Saved Details</button>
+</div>
+<p id="siteContactMessage" role="status"></p>
+</form>
+</div>
 </section>
 
 <section id="enquiriesPage" class="hidden">
@@ -447,7 +466,7 @@ if(page==="brands") loadBrands();
 if(page==="goodsBrands") loadGoodsBrands();
 if(page==="categories") loadCategories();
 if(page==="enquiries") loadEnquiries();
-if(page==="siteContent") loadSiteContent();
+if(page==="siteContent") { loadSiteContent(); loadSiteContactSettings(); }
 }
 </script>
 <script>
@@ -480,6 +499,41 @@ $("siteContentForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;button.textContent="Save Homepage Content";}
 });
 $("reloadSiteContentBtn").addEventListener("click",loadSiteContent);
+
+async function loadSiteContactSettings(){
+  const message=$("siteContactMessage");
+  if(message)message.textContent="Loading saved contact details...";
+  const {data,error}=await db.from("tts_site_contact_settings").select("*").eq("id","main").maybeSingle();
+  if(error){if(message)message.textContent="Could not load contact details: "+error.message;return;}
+  const row=data||{};
+  $("siteWhatsAppNumber").value=row.whatsapp_number||"260978616468";
+  $("sitePhoneNumber").value=row.phone_number||"+260978616468";
+  $("siteEnquiryEmail").value=row.enquiry_email||"trustspares@live.com";
+  $("siteCompanyAddress").value=row.company_address||"Plot 8486 Lumumba Road, Lusaka, Zambia";
+  if(message)message.textContent=data?"Saved contact details loaded.":"Default contact details are shown. Save to confirm them.";
+}
+$("siteContactForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveSiteContactBtn");
+  button.disabled=true;button.textContent="Saving...";
+  const payload={
+    id:"main",
+    whatsapp_number:$("siteWhatsAppNumber").value.replace(/\D/g,""),
+    phone_number:$("sitePhoneNumber").value.trim(),
+    enquiry_email:$("siteEnquiryEmail").value.trim(),
+    company_address:$("siteCompanyAddress").value.trim(),
+    updated_at:new Date().toISOString()
+  };
+  try{
+    if(!payload.whatsapp_number||!payload.phone_number||!payload.enquiry_email||!payload.company_address)throw new Error("Complete all contact fields.");
+    const {error}=await db.from("tts_site_contact_settings").upsert(payload,{onConflict:"id"});
+    if(error)throw error;
+    $("siteContactMessage").textContent="Public contact details saved successfully.";
+    notify("Public contact details saved.");
+  }catch(error){$("siteContactMessage").textContent="Could not save contact details: "+error.message;}
+  finally{button.disabled=false;button.textContent="Save Contact Details";}
+});
+$("reloadSiteContactBtn").addEventListener("click",loadSiteContactSettings);
 
 async function checkAdmin() {
 const {data,error} = await db.rpc("tts_is_admin");
