@@ -1269,6 +1269,7 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
   `;
   form.insertAdjacentElement("afterend",panel);
   let rows=[];
+  let originalIds=[];
   let loadedProductId=null;
   const esc=escapeHTML;
   function render(){
@@ -1281,6 +1282,7 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
     const {data,error}=await db.from("tts_product_standards").select("id,standard_group,standard_name,standard_value,unit,notes,sort_order,is_active").eq("product_id",productId).order("sort_order").order("id");
     if(error){$("standardsMessage").textContent="Could not load standards: "+error.message;return;}
     rows=(data||[]).map(x=>({...x}));
+    originalIds=rows.map(x=>x.id);
     $("standardsMessage").textContent="Add as many manufacturer and technical standards as needed, then save.";
     render();
   }
@@ -1304,12 +1306,19 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
     if(!productId){$("standardsMessage").textContent="Save the product before saving standards.";return;}
     const button=$("saveStandardsBtn");button.disabled=true;button.textContent="Saving...";
     try{
-      const {error:deleteError}=await db.from("tts_product_standards").delete().eq("product_id",productId);
-      if(deleteError)throw deleteError;
-      if(rows.length){
-        const payload=rows.map((r,index)=>({product_id:productId,standard_group:r.standard_group,standard_name:r.standard_name,standard_value:r.standard_value,unit:r.unit||null,notes:r.notes||null,sort_order:index,is_active:true}));
-        const {error}=await db.from("tts_product_standards").insert(payload);
+      const keptIds=rows.filter(r=>r.id).map(r=>r.id);
+      const removedIds=originalIds.filter(id=>!keptIds.includes(id));
+      if(removedIds.length){
+        const {error}=await db.from("tts_product_standards").delete().in("id",removedIds).eq("product_id",productId);
         if(error)throw error;
+      }
+      for(let index=0;index<rows.length;index++){
+        const r=rows[index];
+        const payload={product_id:productId,standard_group:r.standard_group,standard_name:r.standard_name,standard_value:r.standard_value,unit:r.unit||null,notes:r.notes||null,sort_order:index,is_active:true};
+        const result=r.id
+          ?await db.from("tts_product_standards").update(payload).eq("id",r.id).eq("product_id",productId)
+          :await db.from("tts_product_standards").insert(payload);
+        if(result.error)throw result.error;
       }
       $("standardsMessage").textContent="Product standards saved successfully.";
       await load(productId);
@@ -1317,7 +1326,7 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
     finally{button.disabled=false;button.textContent="Save Standards";render();}
   });
   const originalReset=window.resetProductForm;
-  window.resetProductForm=function(){originalReset();rows=[];loadedProductId=null;$("standardsMessage").textContent="Save the product first, then add and save its standards here.";render();};
+  window.resetProductForm=function(){originalReset();rows=[];originalIds=[];loadedProductId=null;$("standardsMessage").textContent="Save the product first, then add and save its standards here.";render();};
   render();
 })();
 </script>
