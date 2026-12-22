@@ -505,7 +505,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
     '"':"&quot;", "'":"&#39;"
   })[c]);
 
- function productCard(p, showGallery=false) {
+ function productCard(p) {
   const price = p.show_price && p.price !== null
     ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>" : "";
   const availability = {
@@ -514,27 +514,14 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   }[p.availability] || "Contact for Availability";
   const message = encodeURIComponent("Hello Trust Truck Spares, I would like to enquire about: " +
     p.name + (p.part_number ? " (Part No: " + p.part_number + ")" : ""));
-  const galleryItems = (Array.isArray(p.product_images)?p.product_images:[]).map(item =>
-    typeof item === "string" ? {url:item,title:"",description:""} : {url:item.image_url || item.url || "",title:item.title || "",description:item.description || ""}
-  ).filter(item=>item.url);
-  const pictures = [...new Map([...(p.image_url?[{url:p.image_url,title:"",description:""}]:[]),...galleryItems].map(item=>[item.url,item])).values()];
-  const photoMarkup = showGallery
-    ? (pictures.length ? `<div class="product-gallery" aria-label="Product photos">${pictures.map((item,index)=>`<img src="${safe(item.url)}" data-photo-index="${index}" alt="${safe(item.title || p.name)}" loading="lazy">`).join("")}</div>` : "")
-    : (pictures.length ? `<img class="category-photo" src="${safe(pictures[0].url)}" alt="${safe(p.name)}" loading="lazy">` : "");
+  const photo = p.image_url
+    ? `<img class="category-photo" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`
+    : "";
   const parentName = p.parent_product_id ? (parentById.get(p.parent_product_id)?.name || "Main product") : "";
   const parentLabel = parentName ? `<div class="catalogue-parent-label">Option under: <strong>${safe(parentName)}</strong></div>` : "";
-  return `<div class="catalogue-option">
-          <div><strong>${safe(option.name)}</strong>
-          ${option.part_number ? `<small>Part No: ${safe(option.part_number)}</small>` : ""}
-          ${option.brand || option.goods_brand ? `<small>${[option.brand ? "Truck: " + safe(option.brand) : "", option.goods_brand ? "Goods: " + safe(option.goods_brand) : ""].filter(Boolean).join(" · ")}</small>` : ""}
-          <small>${safe(optionAvailability)}</small></div>
-          <div>${optionPrice}<a class="btn btn-outline" href="product.html?id=${encodeURIComponent(option.id)}">View Option</a></div>
-        </div>`;
-      }).join("")}
-    </section>` : "";
   return `
-    <article class="category" data-product-id="${safe(p.id)}" data-gallery="${safe(JSON.stringify(pictures))}">
-      ${photoMarkup}
+    <article class="category" data-product-id="${safe(p.id)}">
+      ${photo}
       ${(p.brand || p.goods_brand) ? `<div class="number">${[p.brand ? "Truck: " + safe(p.brand) : "",p.goods_brand ? "Goods: " + safe(p.goods_brand) : ""].filter(Boolean).join(" · ")}</div>` : ""}
       ${parentLabel}
       <h3>${safe(p.name)}</h3>
@@ -544,7 +531,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
       <p><strong>${safe(availability)}</strong></p>
       <a class="btn btn-red" href="product.html?id=${encodeURIComponent(p.id)}">View Product</a>
       <a class="btn btn-red" target="_blank" rel="noopener" href="https://wa.me/260978616468?text=${message}">Enquire on WhatsApp</a>
-       <a class="btn btn-outline" href="mailto:trustspares@live.com?subject=${encodeURIComponent("Product enquiry: "+p.name)}&body=${message}">Enquire by Email</a>
+      <a class="btn btn-outline" href="mailto:trustspares@live.com?subject=${encodeURIComponent("Product enquiry: "+p.name)}&body=${message}">Enquire by Email</a>
     </article>`;
 }
 
