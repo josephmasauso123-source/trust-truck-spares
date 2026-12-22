@@ -495,6 +495,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   const categoryFilter = document.getElementById("catalogueCategory");
 
   let products = [];
+  let standardsByProduct = new Map();
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;",
@@ -569,6 +570,22 @@ function render() {
     if (error) throw error;
 
     products = data || [];
+
+    const productIds = products.map(p=>p.id).filter(Boolean);
+    standardsByProduct = new Map();
+    if(productIds.length){
+      const {data:standardRows,error:standardsError}=await db
+        .from("tts_product_standards")
+        .select("product_id,standard_group,standard_name,standard_value,unit,notes,sort_order")
+        .in("product_id",productIds)
+        .eq("is_active",true)
+        .order("sort_order");
+      if(standardsError) throw standardsError;
+      (standardRows||[]).forEach(row=>{
+        if(!standardsByProduct.has(row.product_id)) standardsByProduct.set(row.product_id,[]);
+        standardsByProduct.get(row.product_id).push(row);
+      });
+    }
 
   
 const enquiryProduct = document.getElementById("enquiryProduct");
@@ -692,6 +709,20 @@ enquiryForm.addEventListener("submit", async function(event) {
       const gallery=document.createElement("div");gallery.className="product-gallery";gallery.setAttribute("aria-label","Swipe through product photos");
       pictures.forEach((item,index)=>{const img=document.createElement("img");img.src=item.url;img.alt=item.title||"Product photo "+(index+1);img.loading="lazy";img.dataset.photoIndex=index;gallery.appendChild(img);});
       const heading=copy.querySelector("h3");copy.insertBefore(gallery,heading||copy.firstChild);
+    }
+    const productId=card.dataset.productId;
+    const standards=standardsByProduct.get(productId)||[];
+    if(standards.length){
+      const section=document.createElement("section");
+      section.className="product-standards";
+      section.style.cssText="padding:16px 0;border-top:1px solid #e5e9f1;margin-top:14px";
+      section.innerHTML="<h3>Standards & Specifications</h3>"+["manufacturer","battery","oil","general"].map(group=>{
+        const items=standards.filter(row=>row.standard_group===group);
+        if(!items.length)return "";
+        const label={manufacturer:"Manufacturer / Brand Standards",battery:"Battery Specifications",oil:"Oil Specifications",general:"Other Specifications"}[group];
+        return "<h4 style='color:#173d91;margin:14px 0 6px'>"+label+"</h4><dl style='display:grid;grid-template-columns:minmax(110px,.8fr) 1.2fr;gap:7px 12px;margin:0'>"+items.map(row=>"<dt style='font-weight:700'>"+safeText(row.standard_name)+"</dt><dd style='margin:0'>"+safeText(row.standard_value+(row.unit?" "+row.unit:""))+(row.notes?"<small style='display:block;color:#647084'>"+safeText(row.notes)+"</small>":"")+"</dd>").join("")+"</dl>";
+      }).join("");
+      copy.appendChild(section);
     }
     details.innerHTML="";details.appendChild(copy);modal.classList.add("open");document.body.style.overflow="hidden";
   }
