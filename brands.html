@@ -213,9 +213,25 @@ body[data-page="brands"] main > #featured{display:none!important}
 body[data-page="brands"] main > #products{display:none!important}
 body[data-page="brands"] main > #contact{display:none!important}
 body[data-page="brands"] #customer-enquiry{display:none!important}
+/* Brand navigation opens one directory at a time. */
+body[data-page="brands"][data-brand-view="goods"] main > #brands{display:none!important}
+body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:none!important}
 </style>
 </head>
 <body data-page="brands">
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const requested = (params.get("view") || "").toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      const view = requested === "goods" || hash === "#goods-brands"
+        ? "goods"
+        : requested === "truck" || hash === "#brands"
+          ? "truck"
+          : "both";
+      document.body.dataset.brandView = view;
+    })();
+  </script>
   <div class="topbar">
     <div class="container">
       <span>Plot 8486, Lumumba Road, Lusaka, Zambia</span>
@@ -230,7 +246,7 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
         <span><strong>TRUST TRUCK SPARES</strong><small>RELIABLE PARTS. TRUSTED PERFORMANCE.</small></span>
       </a>
       <nav class="links" id="navLinks">
-        <a href="index.html">Home</a><a href="brands.html#goods-brands">Product Brands</a><a href="brands.html#brands">Truck Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
+        <a href="index.html">Home</a><a href="brands.html?view=goods#goods-brands">Product Brands</a><a href="brands.html?view=truck#brands">Truck Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
       </nav>
       <a class="btn btn-red" href="https://wa.me/260978616468" target="_blank" rel="noopener">WhatsApp Us</a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
