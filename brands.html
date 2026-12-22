@@ -235,7 +235,7 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
         <span><strong>TRUST TRUCK SPARES</strong><small>RELIABLE PARTS. TRUSTED PERFORMANCE.</small></span>
       </a>
       <nav class="links" id="navLinks">
-        <a href="index.html">Home</a><a href="about.html">About Us</a><a href="brands.html">Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
+        <a href="index.html">Home</a><a href="brands.html#goods-brands">Product Brands</a><a href="brands.html#brands">Truck Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
       </nav>
       <a class="btn btn-red" href="https://wa.me/260978616468" target="_blank" rel="noopener">WhatsApp Us</a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -277,25 +277,16 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
           <h2 class="section-title">Truck Brands</h2>
           <p>Explore the truck manufacturers whose spare parts we support.</p>
         </div>
-        <div class="brand-grid" aria-live="polite">
-  <a class="brand-card" href="truck-brand.html?brand=Mercedes-Benz"><strong>Mercedes-Benz</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=Volvo"><strong>Volvo</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=Scania"><strong>Scania</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=MAN"><strong>MAN</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=DAF"><strong>DAF</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=FAW"><strong>FAW</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=HOWO"><strong>HOWO</strong><span>PARTS &amp; COMPONENTS</span></a>
-  <a class="brand-card" href="truck-brand.html?brand=Shacman"><strong>Shacman</strong><span>PARTS &amp; COMPONENTS</span></a>
-</div>
+        <div class="brand-grid" id="truckBrandGrid" aria-live="polite"><p id="truckBrandStatus">Loading truck brands...</p></div>
       </div>
     </section>
 
 <section id="goods-brands" class="soft">
   <div class="container">
     <div class="section-head">
-      <div class="kicker">Goods manufacturers</div>
-      <h2 class="section-title">Goods Brands</h2>
-      <p>Explore the brands behind the goods and components we supply. These are listed separately from truck manufacturers.</p>
+      <div class="kicker">Product manufacturers and distributors</div>
+      <h2 class="section-title">Product Brands / Distributors</h2>
+      <p>Explore the product manufacturers and distributors whose components we supply.</p>
     </div>
     <div id="goodsBrandGrid" class="brand-grid" aria-live="polite">
       <p id="goodsBrandStatus">Loading goods brands...</p>
@@ -511,7 +502,24 @@ body[data-page="brands"] #customer-enquiry{display:none!important}
     '"':"&quot;", "'":"&#39;"
   })[c]);
 
+  async function loadTruckBrands(){
+    const truckBrandGrid=document.getElementById("truckBrandGrid");
+    try {
+      const {data,error}=await db.from("tts_brands").select("id,name").order("name");
+      if(error) throw error;
+      const rows=data||[];
+      truckBrandGrid.innerHTML=rows.length
+        ? rows.map(item=>`<a class="brand-card" href="truck-brand.html?brand=${encodeURIComponent(item.name)}"><strong>${safe(item.name)}</strong><span>PARTS &amp; COMPONENTS</span></a>`).join("")
+        : "<p>No truck brands have been added yet. Please contact the store.</p>";
+    } catch(error) {
+      console.error("Truck brands loading error:",error);
+      truckBrandGrid.innerHTML="<p>Truck brands are temporarily unavailable.</p>";
+    }
+  }
+
+
   // The eight supported truck brands are rendered directly so this page does not depend on a database request.
+  await loadTruckBrands();
   await loadGoodsBrands();
 
 
