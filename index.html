@@ -289,6 +289,7 @@
   </div>
 </section>  
     
+<section class="soft" id="homePromotionsSection" style="display:none"><div class="container"><div class="section-head"><div class="kicker">LIMITED-TIME OFFERS</div><h2 class="section-title">Products on Promotion</h2><p>Explore current special offers from Trust Truck Spares.</p></div><div id="homePromotionsGrid" class="category-grid"></div></div></section>
 <section class="soft" id="products">
   <div class="container">
     <div class="section-head">
@@ -474,6 +475,7 @@
   const categoryFilter = document.getElementById("catalogueCategory");
 
   let products = [];
+  let promotionsByProduct = new Map();
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;",
@@ -481,9 +483,10 @@
   })[c]);
 
  function productCard(p) {
-  const price = p.show_price && p.price !== null
-    ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>"
-    : "";
+  const promo = promotionsByProduct.get(p.id);
+  const price = promo && p.show_price && p.price !== null
+    ? "<p><s>ZMW " + Number(p.price).toFixed(2) + "</s> <strong style=\"color:#a52b32\">ZMW " + Number(promo.promotional_price).toFixed(2) + "</strong> <span class=\"catalogue-parent-label\">" + Number(promo.discount_percent) + "% OFF</span></p>"
+    : (p.show_price && p.price !== null ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>" : "");
 
   const availability = {
     in_stock: "In Stock",
@@ -557,6 +560,16 @@ function render() {
     if (error) throw error;
 
     products = data || [];
+    try {
+      const {data:promoRows,error:promoError}=await db.from("tts_public_active_promotions").select("*");
+      if(promoError) throw promoError;
+      promotionsByProduct = new Map((promoRows||[]).map(row=>[row.id,row]));
+      const visiblePromos=(promoRows||[]).filter(row=>row.show_price && row.original_price!==null);
+      document.getElementById("homePromotionsGrid").innerHTML=visiblePromos.map(row=>productCard({...row,price:row.original_price})).join("");
+      document.getElementById("homePromotionsSection").style.display=visiblePromos.length?"":"none";
+    } catch(promoError) {
+      console.warn("Promotions could not be loaded; regular catalogue will continue:",promoError);
+    }
 
   
 const enquiryProduct = document.getElementById("enquiryProduct");
