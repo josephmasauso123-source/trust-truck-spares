@@ -117,9 +117,10 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <button class="active" data-page="overview">Overview</button>
 <button data-page="products">Products</button>
 <button data-page="brands">Truck Brands</button>
-<button data-page="goodsBrands">Goods Brands</button>
+<button data-page="goodsBrands">Product Brands / Distributors</button>
 <button data-page="categories">Categories</button>
 <button data-page="enquiries">Enquiries</button>
+<button data-page="siteContent">Homepage Content</button>
 </nav>
 
 <section id="overviewPage">
@@ -154,8 +155,8 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <select id="productBrand"><option value="">No truck brand</option></select>
 </div>
 <div>
-<label>Goods Brand (optional)</label>
-<select id="productGoodsBrand"><option value="">No goods brand</option></select>
+<label>Product Brand / Distributor (optional)</label>
+<select id="productGoodsBrand"><option value="">No product brand / distributor</option></select>
 </div>
 <div>
 <label>Category *</label>
@@ -188,7 +189,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 </select>
 </div>
 <div>
-<label>Product pictures (JPG, PNG or WebP, max 10 MB each, up to 10 pictures)</label>
+<label>Product pictures (JPG, PNG or WebP, max 10 MB each, up to 100 pictures)</label>
 <input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
 <small>Choose several pictures at once. When editing, new pictures are added to the existing gallery.</small>
 <div id="existingProductGallery" style="display:none;margin-top:12px"></div>
@@ -236,7 +237,7 @@ Product is active
 <th>Image</th>
 <th>Product</th>
 <th>Truck Brand</th>
-<th>Goods Brand</th>
+<th>Product Brand / Distributor</th>
 <th>Price</th>
 <th>Status</th>
 <th>Actions</th>
@@ -272,26 +273,26 @@ Product is active
 </section>
 
 <section id="goodsBrandsPage" class="hidden">
-<h2>Goods Brand Management</h2>
-<p>Manage manufacturers and brands for goods separately from truck manufacturers.</p>
+<h2>Product Brand / Distributor Management</h2>
+<p>Manage the manufacturers and distributors of the products you supply. These are separate from truck manufacturers.</p>
 <div class="panel">
-<h3 id="goodsBrandFormTitle">Add Goods Brand</h3>
+<h3 id="goodsBrandFormTitle">Add Product Brand / Distributor</h3>
 <form id="goodsBrandForm">
 <input type="hidden" id="goodsBrandId">
-<label>Goods brand name *</label>
+<label>Product brand / distributor name *</label>
 <input id="goodsBrandName" required maxlength="100" placeholder="e.g. Bosch, Fleetguard, Sachs">
 <div class="form-actions">
-<button class="primary" type="submit" id="saveGoodsBrandBtn">Save Goods Brand</button>
+<button class="primary" type="submit" id="saveGoodsBrandBtn">Save Product Brand / Distributor</button>
 <button class="secondary" type="button" id="clearGoodsBrandBtn">Clear</button>
 </div>
 </form>
 </div>
 <div class="panel">
 <div class="toolbar">
-<input id="goodsBrandSearch" placeholder="Search goods brands...">
+<input id="goodsBrandSearch" placeholder="Search product brands / distributors...">
 <button class="secondary" id="refreshGoodsBrands" type="button">Refresh</button>
 </div>
-<div class="table-wrap"><table><thead><tr><th>Goods Brand</th><th>Actions</th></tr></thead><tbody id="goodsBrandsTable"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Product Brand / Distributor</th><th>Actions</th></tr></thead><tbody id="goodsBrandsTable"></tbody></table></div>
 </div>
 </section>
 
@@ -315,6 +316,50 @@ Product is active
 <button class="secondary" id="refreshCategories" type="button">Refresh</button>
 </div>
 <div class="table-wrap"><table><thead><tr><th>Category</th><th>Actions</th></tr></thead><tbody id="categoriesTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="siteContentPage" class="hidden">
+<h2>Homepage About Us Content</h2>
+<p>Update the About Us promotion displayed in the homepage hero panel.</p>
+<div class="panel">
+<form id="siteContentForm">
+<label>Small heading *</label>
+<input id="siteAboutEyebrow" maxlength="100" required placeholder="ABOUT TRUST TRUCK SPARES">
+<label>Promotional title *</label>
+<input id="siteAboutTitle" maxlength="180" required placeholder="More than 12 years built on trust.">
+<label>About description *</label>
+<textarea id="siteAboutDescription" maxlength="650" rows="4" required placeholder="Write a short introduction to the business..."></textarea>
+<div class="grid2">
+<div><label>Years operating display</label><input id="siteYearsStat" maxlength="20" placeholder="12+"></div>
+<div><label>Truck brands display</label><input id="siteBrandsStat" maxlength="20" placeholder="8"></div>
+<div><label>Catalogue products display</label><input id="siteProductsStat" maxlength="20" placeholder="80+"></div>
+</div>
+<div class="form-actions">
+<button class="primary" type="submit" id="saveSiteContentBtn">Save Homepage Content</button>
+<button class="secondary" type="button" id="reloadSiteContentBtn">Reload Saved Content</button>
+</div>
+<p id="siteContentMessage" role="status"></p>
+</form>
+</div>
+<div class="panel" style="margin-top:18px">
+<h3>Public Contact Details</h3>
+<p>These details control the phone, WhatsApp and email contact links shown across the public website.</p>
+<form id="siteContactForm">
+<label>WhatsApp number (international format, digits only) *</label>
+<input id="siteWhatsAppNumber" required maxlength="20" placeholder="260978616468">
+<label>Phone number (include + and country code) *</label>
+<input id="sitePhoneNumber" required maxlength="24" placeholder="+260978616468">
+<label>Enquiry email *</label>
+<input id="siteEnquiryEmail" type="email" required maxlength="160" placeholder="trustspares@live.com">
+<label>Company address *</label>
+<textarea id="siteCompanyAddress" rows="2" maxlength="250" required placeholder="Plot 8486 Lumumba Road, Lusaka, Zambia"></textarea>
+<div class="form-actions">
+<button class="primary" type="submit" id="saveSiteContactBtn">Save Contact Details</button>
+<button class="secondary" type="button" id="reloadSiteContactBtn">Reload Saved Details</button>
+</div>
+<p id="siteContactMessage" role="status"></p>
+</form>
 </div>
 </section>
 
@@ -408,7 +453,7 @@ button.addEventListener("click",() => showPage(button.dataset.page));
 });
 
 function showPage(page) {
-["overview","products","brands","goodsBrands","categories","enquiries"].forEach(name => {
+["overview","products","brands","goodsBrands","categories","enquiries","siteContent"].forEach(name => {
 $(name+"Page").classList.toggle("hidden",name!==page);
 });
 
@@ -421,9 +466,74 @@ if(page==="brands") loadBrands();
 if(page==="goodsBrands") loadGoodsBrands();
 if(page==="categories") loadCategories();
 if(page==="enquiries") loadEnquiries();
+if(page==="siteContent") { loadSiteContent(); loadSiteContactSettings(); }
 }
 </script>
 <script>
+
+async function loadSiteContent(){
+  const message=$("siteContentMessage");
+  if(message) message.textContent="Loading saved homepage content...";
+  const {data,error}=await db.from("tts_homepage_content").select("*").eq("id","homepage").maybeSingle();
+  if(error){if(message)message.textContent="Could not load homepage content: "+error.message;return;}
+  const row=data||{};
+  $("siteAboutEyebrow").value=row.about_eyebrow||"ABOUT TRUST TRUCK SPARES";
+  $("siteAboutTitle").value=row.about_title||"More than 12 years built on trust.";
+  $("siteAboutDescription").value=row.about_description||"Based in Lusaka, we supply quality heavy-duty truck spare parts, helping businesses keep their vehicles moving with dependable components and customer-focused service.";
+  $("siteYearsStat").value=row.years_stat||"12+";
+  $("siteBrandsStat").value=row.brands_stat||"8";
+  $("siteProductsStat").value=row.products_stat||"80+";
+  if(message)message.textContent=data?"Saved homepage content loaded.":"No saved version yet. Edit the defaults and save.";
+}
+$("siteContentForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveSiteContentBtn");
+  button.disabled=true;button.textContent="Saving...";
+  const payload={id:"homepage",about_eyebrow:$("siteAboutEyebrow").value.trim(),about_title:$("siteAboutTitle").value.trim(),about_description:$("siteAboutDescription").value.trim(),years_stat:$("siteYearsStat").value.trim()||"12+",brands_stat:$("siteBrandsStat").value.trim()||"8",products_stat:$("siteProductsStat").value.trim()||"80+",updated_at:new Date().toISOString()};
+  try{
+    const {error}=await db.from("tts_homepage_content").upsert(payload,{onConflict:"id"});
+    if(error)throw error;
+    $("siteContentMessage").textContent="Homepage About Us content saved successfully.";
+    notify("Homepage content saved.");
+  }catch(error){$("siteContentMessage").textContent="Could not save homepage content: "+error.message;}
+  finally{button.disabled=false;button.textContent="Save Homepage Content";}
+});
+$("reloadSiteContentBtn").addEventListener("click",loadSiteContent);
+
+async function loadSiteContactSettings(){
+  const message=$("siteContactMessage");
+  if(message)message.textContent="Loading saved contact details...";
+  const {data,error}=await db.from("tts_site_contact_settings").select("*").eq("id","main").maybeSingle();
+  if(error){if(message)message.textContent="Could not load contact details: "+error.message;return;}
+  const row=data||{};
+  $("siteWhatsAppNumber").value=row.whatsapp_number||"260978616468";
+  $("sitePhoneNumber").value=row.phone_number||"+260978616468";
+  $("siteEnquiryEmail").value=row.enquiry_email||"trustspares@live.com";
+  $("siteCompanyAddress").value=row.company_address||"Plot 8486 Lumumba Road, Lusaka, Zambia";
+  if(message)message.textContent=data?"Saved contact details loaded.":"Default contact details are shown. Save to confirm them.";
+}
+$("siteContactForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveSiteContactBtn");
+  button.disabled=true;button.textContent="Saving...";
+  const payload={
+    id:"main",
+    whatsapp_number:$("siteWhatsAppNumber").value.replace(/\D/g,""),
+    phone_number:$("sitePhoneNumber").value.trim(),
+    enquiry_email:$("siteEnquiryEmail").value.trim(),
+    company_address:$("siteCompanyAddress").value.trim(),
+    updated_at:new Date().toISOString()
+  };
+  try{
+    if(!payload.whatsapp_number||!payload.phone_number||!payload.enquiry_email||!payload.company_address)throw new Error("Complete all contact fields.");
+    const {error}=await db.from("tts_site_contact_settings").upsert(payload,{onConflict:"id"});
+    if(error)throw error;
+    $("siteContactMessage").textContent="Public contact details saved successfully.";
+    notify("Public contact details saved.");
+  }catch(error){$("siteContactMessage").textContent="Could not save contact details: "+error.message;}
+  finally{button.disabled=false;button.textContent="Save Contact Details";}
+});
+$("reloadSiteContactBtn").addEventListener("click",loadSiteContactSettings);
 
 async function checkAdmin() {
 const {data,error} = await db.rpc("tts_is_admin");
@@ -517,7 +627,7 @@ $("productBrand").innerHTML =
 ).join("");
 
 $("productGoodsBrand").innerHTML =
-'<option value="">No goods brand</option>' + goodsBrands.map(item =>
+'<option value="">No product brand / distributor</option>' + goodsBrands.map(item =>
 `<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
 ).join("");
 
@@ -782,8 +892,16 @@ throw new Error("Price cannot be negative.");
 }
 
 const selectedFiles = Array.from($("productImages").files || []);
-if(selectedFiles.length > 10) throw new Error("You can upload up to 10 pictures at a time.");
 const existingProduct = id ? products.find(p => p.id===id) : null;
+let existingGalleryCount = 0;
+if(id){
+const {count,error:countError}=await db.from("tts_product_images").select("id",{count:"exact",head:true}).eq("product_id",id);
+if(countError) throw countError;
+existingGalleryCount = count || 0;
+}
+const hasMainImage = !!existingProduct?.image_url;
+const totalPictureCount = existingGalleryCount + (hasMainImage ? 1 : 0) + selectedFiles.length;
+if(totalPictureCount > 100) throw new Error("A product can have a maximum of 100 pictures in total, including its main picture. This save would result in "+totalPictureCount+".");
 let imageUrl = existingProduct?.image_url || null;
 const uploadedImages = [];
 for(const file of selectedFiles) uploadedImages.push(await uploadProductImage(file));
@@ -894,27 +1012,27 @@ $("refreshBrands").addEventListener("click",loadBrands);
 
 async function loadGoodsBrands(){
   const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
-  if(error){notify("Could not load goods brands: "+error.message,true);return;}
+  if(error){notify("Could not load product brands / distributors: "+error.message,true);return;}
   goodsBrands=data||[];
   renderGoodsBrands();
 }
 function renderGoodsBrands(){
   const q=$("goodsBrandSearch").value.toLowerCase();
   const rows=goodsBrands.filter(x=>String(x.name||"").toLowerCase().includes(q));
-  $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand('${x.id}')">Edit</button><button class="danger" onclick="deleteGoodsBrand('${x.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No goods brands found.</td></tr>';
+  $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand('${x.id}')">Edit</button><button class="danger" onclick="deleteGoodsBrand('${x.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No product brands / distributors found.</td></tr>';
 }
 function editGoodsBrand(id){
   const item=goodsBrands.find(x=>x.id===id);if(!item)return;
   $("goodsBrandId").value=item.id;$("goodsBrandName").value=item.name;
-  $("goodsBrandFormTitle").textContent="Edit Goods Brand";$("saveGoodsBrandBtn").textContent="Update Goods Brand";
+  $("goodsBrandFormTitle").textContent="Edit Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Update Product Brand / Distributor";
 }
 function clearGoodsBrandForm(){
   $("goodsBrandForm").reset();$("goodsBrandId").value="";
-  $("goodsBrandFormTitle").textContent="Add Goods Brand";$("saveGoodsBrandBtn").textContent="Save Goods Brand";
+  $("goodsBrandFormTitle").textContent="Add Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Save Product Brand / Distributor";
 }
 async function deleteGoodsBrand(id){
   const item=goodsBrands.find(x=>x.id===id);if(!item)return;
-  if(!confirm("Delete the goods brand \""+item.name+"\"? This cannot be undone."))return;
+  if(!confirm("Delete the product brand / distributor \""+item.name+"\"? This cannot be undone."))return;
   const {error}=await db.from("tts_goods_brands").delete().eq("id",id);
   if(error){notify("Goods brand delete failed: "+error.message,true);return;}
   notify("Goods brand deleted.");clearGoodsBrandForm();await loadGoodsBrands();
@@ -1240,5 +1358,91 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
 })();
 </script>
   
+
+<script>
+/* Flexible product standards editor: battery, oil, manufacturer and general specifications. */
+(function(){
+  const form=$("productForm");
+  const panel=document.createElement("div");
+  panel.className="panel";
+  panel.id="productStandardsPanel";
+  panel.innerHTML=`
+    <h3>Product Standards & Specifications</h3>
+    <p>Add manufacturer standards and technical specifications such as battery voltage, Ah, dimensions, terminal type, oil viscosity, API and ACEA grades.</p>
+    <div class="grid2">
+      <div><label>Standard group</label><select id="standardGroup"><option value="manufacturer">Manufacturer / Brand Standard</option><option value="battery">Battery Specification</option><option value="oil">Oil Specification</option><option value="general">General Specification</option></select></div>
+      <div><label>Standard name *</label><input id="standardName" maxlength="120" placeholder="e.g. Voltage, API, Manufacturer Standard"></div>
+      <div><label>Value *</label><input id="standardValue" maxlength="300" placeholder="e.g. 12V, API CK-4, DIN"></div>
+      <div><label>Unit (optional)</label><input id="standardUnit" maxlength="40" placeholder="e.g. Ah, mm, °C"></div>
+    </div>
+    <label>Notes (optional)</label><textarea id="standardNotes" maxlength="500" placeholder="Additional details"></textarea>
+    <div class="form-actions"><button type="button" class="secondary" id="addStandardBtn">Add Standard</button><button type="button" class="primary" id="saveStandardsBtn" disabled>Save Standards</button></div>
+    <div id="standardsMessage" class="message">Save the product first, then add and save its standards here.</div>
+    <div id="standardsList"></div>
+  `;
+  form.insertAdjacentElement("afterend",panel);
+  let rows=[];
+  let originalIds=[];
+  let loadedProductId=null;
+  const esc=escapeHTML;
+  function render(){
+    $("standardsList").innerHTML=rows.length?rows.map((r,i)=>`<div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0"><strong>${esc(r.standard_name)}</strong>: ${esc(r.standard_value)} ${esc(r.unit||"")}<br><small>${esc(r.standard_group)} ${r.notes?" · "+esc(r.notes):""}</small><button type="button" class="danger" data-remove-standard="${i}" style="float:right;padding:5px 8px">Remove</button><div style="clear:both"></div></div>`).join(""):'<p>No standards added yet.</p>';
+    $("saveStandardsBtn").disabled=!$("productId").value;
+  }
+  async function load(productId){
+    loadedProductId=productId; rows=[];
+    $("standardsMessage").textContent="Loading saved standards...";
+    const {data,error}=await db.from("tts_product_standards").select("id,standard_group,standard_name,standard_value,unit,notes,sort_order,is_active").eq("product_id",productId).order("sort_order").order("id");
+    if(error){$("standardsMessage").textContent="Could not load standards: "+error.message;return;}
+    rows=(data||[]).map(x=>({...x}));
+    originalIds=rows.map(x=>x.id);
+    $("standardsMessage").textContent="Add as many manufacturer and technical standards as needed, then save.";
+    render();
+  }
+  const originalEdit=window.editProduct;
+  window.editProduct=async function(id){originalEdit(id);await load(id);};
+  $("addStandardBtn").addEventListener("click",()=>{
+    const name=$("standardName").value.trim(),value=$("standardValue").value.trim();
+    if(!name||!value){$("standardsMessage").textContent="Enter both a standard name and value.";return;}
+    rows.push({standard_group:$("standardGroup").value,standard_name:name,standard_value:value,unit:$("standardUnit").value.trim()||null,notes:$("standardNotes").value.trim()||null,is_active:true});
+    $("standardName").value="";$("standardValue").value="";$("standardUnit").value="";$("standardNotes").value="";
+    $("standardsMessage").textContent="Standard added to the list. Select Save Standards to store your changes.";
+    render();
+  });
+  $("standardsList").addEventListener("click",event=>{
+    const button=event.target.closest("[data-remove-standard]");
+    if(!button)return;
+    rows.splice(Number(button.dataset.removeStandard),1);render();
+  });
+  $("saveStandardsBtn").addEventListener("click",async()=>{
+    const productId=$("productId").value;
+    if(!productId){$("standardsMessage").textContent="Save the product before saving standards.";return;}
+    const button=$("saveStandardsBtn");button.disabled=true;button.textContent="Saving...";
+    try{
+      const keptIds=rows.filter(r=>r.id).map(r=>r.id);
+      const removedIds=originalIds.filter(id=>!keptIds.includes(id));
+      if(removedIds.length){
+        const {error}=await db.from("tts_product_standards").delete().in("id",removedIds).eq("product_id",productId);
+        if(error)throw error;
+      }
+      for(let index=0;index<rows.length;index++){
+        const r=rows[index];
+        const payload={product_id:productId,standard_group:r.standard_group,standard_name:r.standard_name,standard_value:r.standard_value,unit:r.unit||null,notes:r.notes||null,sort_order:index,is_active:true};
+        const result=r.id
+          ?await db.from("tts_product_standards").update(payload).eq("id",r.id).eq("product_id",productId)
+          :await db.from("tts_product_standards").insert(payload);
+        if(result.error)throw result.error;
+      }
+      $("standardsMessage").textContent="Product standards saved successfully.";
+      await load(productId);
+    }catch(error){$("standardsMessage").textContent="Could not save standards: "+error.message;}
+    finally{button.disabled=false;button.textContent="Save Standards";render();}
+  });
+  const originalReset=window.resetProductForm;
+  window.resetProductForm=function(){originalReset();rows=[];originalIds=[];loadedProductId=null;$("standardsMessage").textContent="Save the product first, then add and save its standards here.";render();};
+  render();
+})();
+</script>
+
 </body>
 </html>
