@@ -698,15 +698,8 @@ enquiryForm.addEventListener("submit", async function(event) {
   function openPhoto(index){showPhoto(index);viewer.classList.add("open");}
   function closePhoto(){viewer.classList.remove("open");viewerImage.src="";}
   function openProduct(card){
-    const copy=card.cloneNode(true);let pictures=[];
-    try{pictures=JSON.parse(card.dataset.gallery||"[]");}catch(_){}
-    currentPictures=pictures;
-    const oldPhoto=copy.querySelector(".category-photo");if(oldPhoto)oldPhoto.remove();
-    if(pictures.length){
-      const gallery=document.createElement("div");gallery.className="product-gallery";gallery.setAttribute("aria-label","Swipe through product photos");
-      pictures.forEach((item,index)=>{const img=document.createElement("img");img.src=item.url;img.alt=item.title||"Product photo "+(index+1);img.loading="lazy";img.dataset.photoIndex=index;gallery.appendChild(img);});
-      const heading=copy.querySelector("h3");copy.insertBefore(gallery,heading||copy.firstChild);
-    }
+    // Quick view shows only the main catalogue photo. Full galleries remain on product.html.
+    const copy=card.cloneNode(true);
     const productId=card.dataset.productId;
     const standards=standardsByProduct.get(productId)||[];
     if(standards.length){
