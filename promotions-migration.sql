@@ -23,5 +23,5 @@ SELECT p.id,p.name,p.part_number,p.brand,p.goods_brand,p.category,p.description,
 FROM public.tts_public_products_with_goods_brand p
 JOIN public.tts_product_promotions promo ON promo.product_id=p.id
 JOIN public.tts_promotion_settings settings ON settings.id='main' AND settings.enabled=true
-WHERE p.is_active=true;
+;
 GRANT SELECT ON public.tts_public_active_promotions TO anon,authenticated;
