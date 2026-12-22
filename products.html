@@ -499,6 +499,7 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   let parentById = new Map();
   let catalogueProducts = [];
   let standardsByProduct = new Map();
+  let promotionsByProduct = new Map();
 
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;",
@@ -506,8 +507,10 @@ body[data-page="products"] #customer-enquiry{display:none!important}
   })[c]);
 
  function productCard(p) {
-  const price = p.show_price && p.price !== null
-    ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>" : "";
+  const promo = promotionsByProduct.get(p.id);
+  const price = promo && p.show_price && p.price !== null
+    ? "<p><s>ZMW " + Number(p.price).toFixed(2) + "</s> <strong style=\"color:#a52b32\">ZMW " + Number(promo.promotional_price).toFixed(2) + "</strong> <span class=\"catalogue-parent-label\">" + Number(promo.discount_percent) + "% OFF</span></p>"
+    : (p.show_price && p.price !== null ? "<p><strong>ZMW " + Number(p.price).toFixed(2) + "</strong></p>" : "");
   const availability = {
     in_stock:"In Stock", on_order:"On Order", out_of_stock:"Out of Stock",
     contact_for_availability:"Contact for Availability"
@@ -583,6 +586,16 @@ function render() {
     if (optionError) throw optionError;
 
     products = data || [];
+    try {
+      const {data:promoRows,error:promoError}=await db.from("tts_public_active_promotions").select("*");
+      if(promoError) throw promoError;
+      promotionsByProduct = new Map((promoRows||[]).map(row=>[row.id,row]));
+      const visiblePromos=(promoRows||[]).filter(row=>row.show_price && row.original_price!==null);
+      document.getElementById("promotionsGrid").innerHTML=visiblePromos.map(row=>productCard({...row,price:row.original_price})).join("");
+      document.getElementById("promotionsSection").style.display=visiblePromos.length?"":"none";
+    } catch(promoError) {
+      console.warn("Promotions could not be loaded; regular catalogue will continue:",promoError);
+    }
     variants = optionRows || [];
     parentById = new Map(products.map(product => [product.id, product]));
 
