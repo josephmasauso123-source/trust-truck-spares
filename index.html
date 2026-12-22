@@ -227,7 +227,7 @@
         <span><strong>TRUST TRUCK SPARES</strong><small>RELIABLE PARTS. TRUSTED PERFORMANCE.</small></span>
       </a>
       <nav class="links" id="navLinks">
-        <a href="index.html">Home</a><a href="about.html">About Us</a><a href="brands.html">Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
+        <a href="index.html">Home</a><a href="brands.html#goods-brands">Product Brands</a><a href="brands.html#brands">Truck Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
       </nav>
       <a class="btn btn-red" href="https://wa.me/260978616468" target="_blank" rel="noopener">WhatsApp Us</a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -246,17 +246,17 @@
             <a class="btn btn-outline" href="https://wa.me/260978616468" target="_blank" rel="noopener">Enquire on WhatsApp</a>
           </div>
         </div>
-        <div class="hero-panel">
+        <div class="hero-panel" id="homepageAboutPanel">
           <div class="hero-mark"><img src="tts-logo.svg" alt="Trust Truck Spares logo"></div>
           <div>
-            <div class="eyebrow">Your truck parts partner</div>
-            <h2>Reliable parts.<br>Trusted performance.</h2>
-            <p>Supporting transport and business operations with quality truck components.</p>
+            <div class="eyebrow" id="homeAboutEyebrow">ABOUT TRUST TRUCK SPARES</div>
+            <h2 id="homeAboutTitle">More than 12 years built on trust.</h2>
+            <p id="homeAboutDescription">Based in Lusaka, we supply quality heavy-duty truck spare parts, helping businesses keep their vehicles moving with dependable components and customer-focused service.</p>
           </div>
           <div class="stats">
-            <div class="stat"><strong>12+</strong><small>Years operating</small></div>
-            <div class="stat"><strong>8</strong><small>Truck brands</small></div>
-            <div class="stat"><strong>80+</strong><small>Catalogue target</small></div>
+            <div class="stat"><strong id="homeAboutYears">12+</strong><small>Years operating</small></div>
+            <div class="stat"><strong id="homeAboutBrands">8</strong><small>Truck brands</small></div>
+            <div class="stat"><strong id="homeAboutProducts">80+</strong><small>Catalogue target</small></div>
           </div>
         </div>
       </div>
@@ -458,6 +458,23 @@
     "https://unnngjgvortrldpdzfdk.supabase.co",
     "sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2"
   );
+
+  async function loadHomepageAboutContent(){
+    try {
+      const {data,error}=await db.from("tts_homepage_content").select("about_eyebrow,about_title,about_description,years_stat,brands_stat,products_stat").eq("id","homepage").maybeSingle();
+      if(error) throw error;
+      if(!data) return;
+      const values={homeAboutEyebrow:data.about_eyebrow,homeAboutTitle:data.about_title,homeAboutDescription:data.about_description,homeAboutYears:data.years_stat,homeAboutBrands:data.brands_stat,homeAboutProducts:data.products_stat};
+      Object.entries(values).forEach(([id,value])=>{
+        const node=document.getElementById(id);
+        if(node && value!==null && value!==undefined && String(value).trim()!=="") node.textContent=String(value);
+      });
+    } catch(error) {
+      console.warn("Homepage About content could not be loaded. Default content remains visible.",error);
+    }
+  }
+  loadHomepageAboutContent();
+
 
   const grid = document.getElementById("liveProductGrid");
   const status = document.getElementById("catalogueStatus");
