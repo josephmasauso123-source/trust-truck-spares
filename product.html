@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d91">
+<title>Product Details | Trust Truck Spares</title>
+<meta name="description" content="View truck spare parts details, specifications and enquire with Trust Truck Spares in Lusaka, Zambia.">
+<meta name="robots" content="index,follow">
+<style>
+:root{--blue:#244da8;--dark:#102b66;--red:#a52b32;--ink:#172033;--muted:#647084;--line:#e5e9f1}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.6;background:#f5f7fb}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 0}.wrap{width:min(1100px,calc(100% - 32px));margin:auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:15px}header img{width:58px;height:58px;object-fit:contain}header a{color:var(--dark);font-weight:700;text-decoration:none}
+main{padding:34px 0}.crumb{font-size:14px;color:var(--muted);margin-bottom:18px}.crumb a{color:var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 28px #1227530b}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:28px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.gallery button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:5px;cursor:zoom-in;min-width:0}
+.gallery img{width:100%;height:130px;object-fit:contain;display:block}
+.gallery button:first-child{grid-column:1/-1}.gallery button:first-child img{height:clamp(260px,42vw,480px)}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.15;color:var(--dark);margin:0 0 12px}
+.muted{color:var(--muted)}.price{font-size:24px;font-weight:800;color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:30px;padding:13px 20px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;margin:8px 8px 0 0}
+.specs{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}.spec-group{margin:16px 0}.spec-group h3{color:var(--blue);margin:0 0 8px;font-size:17px}
+.spec-row{display:grid;grid-template-columns:minmax(110px,.8fr) 1.2fr;gap:12px;padding:7px 0;border-bottom:1px solid #edf0f5}
+.spec-row strong{font-size:14px}.spec-row span{font-size:14px}
+.viewer{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.97);align-items:center;justify-content:center;padding:55px 12px 18px}
+.viewer.open{display:flex}.viewer img{max-width:min(97vw,1900px);max-height:calc(100dvh - 100px);width:auto;height:auto;object-fit:contain}
+.viewer button{position:absolute;border:0;border-radius:50%;width:46px;height:46px;background:#ffffff2b;color:white;font-size:28px;cursor:pointer}
+#closeViewer{right:14px;top:10px}#prevViewer{left:12px;top:50%}#nextViewer{right:12px;top:50%}
+#viewerCount{position:absolute;top:22px;left:18px;color:white;font-size:14px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:17px}.gallery button:first-child img{height:300px}.viewer img{max-width:98vw;max-height:calc(100dvh - 110px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html"><img src="tts-logo.svg" alt="Trust Truck Spares"></a><a href="products.html">← Back to Products</a></div></header>
+<main class="wrap">
+<div class="crumb"><a href="index.html">Home</a> / <a href="products.html">Products</a> / Product details</div>
+<div id="status" class="panel">Loading product details...</div>
+</main>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Enlarged product image">
+<span id="viewerCount"></span><button id="closeViewer" aria-label="Close image">×</button><button id="prevViewer" aria-label="Previous image">‹</button><img id="viewerImage" alt=""><button id="nextViewer" aria-label="Next image">›</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+const db=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2");
+const status=document.getElementById("status"),params=new URLSearchParams(location.search),id=params.get("id");
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if(!id){status.textContent="No product was selected. Please return to the product catalogue.";return;}
+try{
+const {data:p,error}=await db.from("tts_public_products_with_goods_brand").select("*").eq("id",id).single();
+if(error||!p)throw error||new Error("Product not found");
+const gallery=(Array.isArray(p.product_images)?p.product_images:[]).map(x=>typeof x==="string"?{url:x,title:"",description:""}:{url:x.image_url||x.url||"",title:x.title||"",description:x.description||""}).filter(x=>x.url);
+const photos=[...new Map([...(p.image_url?[{url:p.image_url,title:p.name,description:""}]:[]),...gallery].map(x=>[x.url,x])).values()];
+const {data:standards,error:se}=await db.from("tts_product_standards").select("standard_group,standard_name,standard_value,unit,notes,sort_order").eq("product_id",id).eq("is_active",true).order("sort_order");
+if(se)throw se;
+const groups=[["manufacturer","Manufacturer / Brand Standards"],["battery","Battery Specifications"],["oil","Oil Specifications"],["general","Other Specifications"]];
+const specs=(standards||[]).map(()=> "").join("");
+const specMarkup=groups.map(([key,label])=>{const rows=(standards||[]).filter(s=>s.standard_group===key);return rows.length?'<div class="spec-group"><h3>'+label+'</h3>'+rows.map(s=>'<div class="spec-row"><strong>'+safe(s.standard_name)+'</strong><span>'+safe(s.standard_value+(s.unit?" "+s.unit:""))+(s.notes?'<small class="muted"><br>'+safe(s.notes)+'</small>':'')+'</span></div>').join("")+'</div>':""}).join("");
+const price=p.show_price&&p.price!==null?'<p class="price">ZMW '+Number(p.price).toFixed(2)+'</p>':"";
+const msg=encodeURIComponent("Hello Trust Truck Spares, I would like to enquire about: "+p.name+(p.part_number?" (Part No: "+p.part_number+")":""));
+document.title=p.name+" | Trust Truck Spares";
+document.querySelector('meta[name="description"]').content=(p.description||"View product details and enquire with Trust Truck Spares.").slice(0,155);
+status.innerHTML='<div class="layout"><div><div class="gallery">'+(photos.length?photos.map((x,i)=>'<button type="button" data-photo="'+i+'" aria-label="Enlarge product picture '+(i+1)+'"><img src="'+safe(x.url)+'" alt="'+safe(x.title||p.name)+'" loading="'+(i?"lazy":"eager")+'"></button>').join(""):'<p class="muted">No product pictures available.</p>')+'</div></div><div><div class="muted">'+safe([p.brand?"Truck: "+p.brand:"",p.goods_brand?"Goods brand: "+p.goods_brand:"",p.category||""].filter(Boolean).join(" · "))+'</div><h1>'+safe(p.name)+'</h1>'+(p.part_number?'<p><strong>Part number:</strong> '+safe(p.part_number)+'</p>':"")+'<p>'+safe(p.description||"")+'</p>'+price+'<p><strong>Availability:</strong> '+safe(({in_stock:"In Stock",on_order:"On Order",out_of_stock:"Out of Stock",contact_for_availability:"Contact for Availability"})[p.availability]||"Contact for Availability")+'</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/260978616468?text='+msg+'">Enquire on WhatsApp</a> <a class="btn" href="mailto:trustspares@live.com?subject='+encodeURIComponent("Product enquiry: "+p.name)+'&body='+msg+'">Enquire by Email</a><div class="specs"><h2>Standards & Specifications</h2>'+(specMarkup||'<p class="muted">No additional specifications have been provided for this product.</p>')+'</div></div></div>';
+const viewer=document.getElementById("viewer"),img=document.getElementById("viewerImage"),counter=document.getElementById("viewerCount");let current=0;
+function show(i){if(!photos.length)return;current=(i+photos.length)%photos.length;img.src=photos[current].url;img.alt=photos[current].title||p.name;counter.textContent=(current+1)+" / "+photos.length;document.getElementById("prevViewer").style.display=photos.length>1?"block":"none";document.getElementById("nextViewer").style.display=photos.length>1?"block":"none";}
+document.querySelector(".gallery").addEventListener("click",e=>{const b=e.target.closest("[data-photo]");if(!b)return;show(Number(b.dataset.photo));viewer.classList.add("open");});
+function close(){viewer.classList.remove("open");img.src="";}
+document.getElementById("closeViewer").addEventListener("click",close);
+document.getElementById("prevViewer").addEventListener("click",()=>show(current-1));
+document.getElementById("nextViewer").addEventListener("click",()=>show(current+1));
+viewer.addEventListener("click",e=>{if(e.target===viewer)close();});
+document.addEventListener("keydown",e=>{if(!viewer.classList.contains("open"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")show(current-1);if(e.key==="ArrowRight")show(current+1);});
+}catch(e){console.error(e);status.textContent="We could not load this product. Please return to the catalogue or contact us on WhatsApp.";}
+})();
+</script>
+</body>
+</html>
