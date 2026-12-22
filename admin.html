@@ -120,6 +120,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <button data-page="goodsBrands">Product Brands / Distributors</button>
 <button data-page="categories">Categories</button>
 <button data-page="enquiries">Enquiries</button>
+<button data-page="siteContent">Homepage Content</button>
 </nav>
 
 <section id="overviewPage">
@@ -318,6 +319,31 @@ Product is active
 </div>
 </section>
 
+<section id="siteContentPage" class="hidden">
+<h2>Homepage About Us Content</h2>
+<p>Update the About Us promotion displayed in the homepage hero panel.</p>
+<div class="panel">
+<form id="siteContentForm">
+<label>Small heading *</label>
+<input id="siteAboutEyebrow" maxlength="100" required placeholder="ABOUT TRUST TRUCK SPARES">
+<label>Promotional title *</label>
+<input id="siteAboutTitle" maxlength="180" required placeholder="More than 12 years built on trust.">
+<label>About description *</label>
+<textarea id="siteAboutDescription" maxlength="650" rows="4" required placeholder="Write a short introduction to the business..."></textarea>
+<div class="grid2">
+<div><label>Years operating display</label><input id="siteYearsStat" maxlength="20" placeholder="12+"></div>
+<div><label>Truck brands display</label><input id="siteBrandsStat" maxlength="20" placeholder="8"></div>
+<div><label>Catalogue products display</label><input id="siteProductsStat" maxlength="20" placeholder="80+"></div>
+</div>
+<div class="form-actions">
+<button class="primary" type="submit" id="saveSiteContentBtn">Save Homepage Content</button>
+<button class="secondary" type="button" id="reloadSiteContentBtn">Reload Saved Content</button>
+</div>
+<p id="siteContentMessage" role="status"></p>
+</form>
+</div>
+</section>
+
 <section id="enquiriesPage" class="hidden">
 <h2>Customer Enquiries</h2>
 <div class="panel">
@@ -408,7 +434,7 @@ button.addEventListener("click",() => showPage(button.dataset.page));
 });
 
 function showPage(page) {
-["overview","products","brands","goodsBrands","categories","enquiries"].forEach(name => {
+["overview","products","brands","goodsBrands","categories","enquiries","siteContent"].forEach(name => {
 $(name+"Page").classList.toggle("hidden",name!==page);
 });
 
@@ -421,9 +447,39 @@ if(page==="brands") loadBrands();
 if(page==="goodsBrands") loadGoodsBrands();
 if(page==="categories") loadCategories();
 if(page==="enquiries") loadEnquiries();
+if(page==="siteContent") loadSiteContent();
 }
 </script>
 <script>
+
+async function loadSiteContent(){
+  const message=$("siteContentMessage");
+  if(message) message.textContent="Loading saved homepage content...";
+  const {data,error}=await db.from("tts_homepage_content").select("*").eq("id","homepage").maybeSingle();
+  if(error){if(message)message.textContent="Could not load homepage content: "+error.message;return;}
+  const row=data||{};
+  $("siteAboutEyebrow").value=row.about_eyebrow||"ABOUT TRUST TRUCK SPARES";
+  $("siteAboutTitle").value=row.about_title||"More than 12 years built on trust.";
+  $("siteAboutDescription").value=row.about_description||"Based in Lusaka, we supply quality heavy-duty truck spare parts, helping businesses keep their vehicles moving with dependable components and customer-focused service.";
+  $("siteYearsStat").value=row.years_stat||"12+";
+  $("siteBrandsStat").value=row.brands_stat||"8";
+  $("siteProductsStat").value=row.products_stat||"80+";
+  if(message)message.textContent=data?"Saved homepage content loaded.":"No saved version yet. Edit the defaults and save.";
+}
+$("siteContentForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveSiteContentBtn");
+  button.disabled=true;button.textContent="Saving...";
+  const payload={id:"homepage",about_eyebrow:$("siteAboutEyebrow").value.trim(),about_title:$("siteAboutTitle").value.trim(),about_description:$("siteAboutDescription").value.trim(),years_stat:$("siteYearsStat").value.trim()||"12+",brands_stat:$("siteBrandsStat").value.trim()||"8",products_stat:$("siteProductsStat").value.trim()||"80+",updated_at:new Date().toISOString()};
+  try{
+    const {error}=await db.from("tts_homepage_content").upsert(payload,{onConflict:"id"});
+    if(error)throw error;
+    $("siteContentMessage").textContent="Homepage About Us content saved successfully.";
+    notify("Homepage content saved.");
+  }catch(error){$("siteContentMessage").textContent="Could not save homepage content: "+error.message;}
+  finally{button.disabled=false;button.textContent="Save Homepage Content";}
+});
+$("reloadSiteContentBtn").addEventListener("click",loadSiteContent);
 
 async function checkAdmin() {
 const {data,error} = await db.rpc("tts_is_admin");
