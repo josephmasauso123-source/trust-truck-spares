@@ -574,17 +574,21 @@ function render() {
     const productIds = products.map(p=>p.id).filter(Boolean);
     standardsByProduct = new Map();
     if(productIds.length){
-      const {data:standardRows,error:standardsError}=await db
-        .from("tts_product_standards")
-        .select("product_id,standard_group,standard_name,standard_value,unit,notes,sort_order")
-        .in("product_id",productIds)
-        .eq("is_active",true)
-        .order("sort_order");
-      if(standardsError) throw standardsError;
-      (standardRows||[]).forEach(row=>{
-        if(!standardsByProduct.has(row.product_id)) standardsByProduct.set(row.product_id,[]);
-        standardsByProduct.get(row.product_id).push(row);
-      });
+      try {
+        const {data:standardRows,error:standardsError}=await db
+          .from("tts_product_standards")
+          .select("product_id,standard_group,standard_name,standard_value,unit,notes,sort_order")
+          .in("product_id",productIds)
+          .eq("is_active",true)
+          .order("sort_order");
+        if(standardsError) throw standardsError;
+        (standardRows||[]).forEach(row=>{
+          if(!standardsByProduct.has(row.product_id)) standardsByProduct.set(row.product_id,[]);
+          standardsByProduct.get(row.product_id).push(row);
+        });
+      } catch (standardsError) {
+        console.warn("Product standards could not be loaded; continuing with catalogue:", standardsError);
+      }
     }
 
   
