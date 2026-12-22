@@ -892,13 +892,16 @@ throw new Error("Price cannot be negative.");
 }
 
 const selectedFiles = Array.from($("productImages").files || []);
-if(selectedFiles.length > 100) throw new Error("You can select up to 100 new pictures at a time.");
-if(id){
-const {count:existingCount,error:countError}=await db.from("tts_product_images").select("id",{count:"exact",head:true}).eq("product_id",id);
-if(countError) throw countError;
-if((existingCount||0)+selectedFiles.length>100) throw new Error("This product can have a maximum of 100 additional gallery pictures. It currently has "+(existingCount||0)+".");
-}
 const existingProduct = id ? products.find(p => p.id===id) : null;
+let existingGalleryCount = 0;
+if(id){
+const {count,error:countError}=await db.from("tts_product_images").select("id",{count:"exact",head:true}).eq("product_id",id);
+if(countError) throw countError;
+existingGalleryCount = count || 0;
+}
+const hasMainImage = !!existingProduct?.image_url;
+const totalPictureCount = existingGalleryCount + (hasMainImage ? 1 : 0) + selectedFiles.length;
+if(totalPictureCount > 100) throw new Error("A product can have a maximum of 100 pictures in total, including its main picture. This save would result in "+totalPictureCount+".");
 let imageUrl = existingProduct?.image_url || null;
 const uploadedImages = [];
 for(const file of selectedFiles) uploadedImages.push(await uploadProductImage(file));
