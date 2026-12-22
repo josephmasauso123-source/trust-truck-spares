@@ -97,6 +97,14 @@
     margin: 0;
     box-sizing: border-box;
     }
+    .catalogue-options { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+    .catalogue-options h4 { margin:0 0 10px; color:var(--blue-dark); font-size:15px; }
+    .catalogue-option { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-top:1px solid #edf0f5; }
+    .catalogue-option:first-of-type { border-top:0; }
+    .catalogue-option small { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+    .catalogue-option .btn { display:inline-block; margin-top:7px; white-space:nowrap; }
+    .catalogue-option strong { display:block; font-size:13px; color:var(--blue-dark); }
+    @media(max-width:520px){.catalogue-option{align-items:flex-start;flex-direction:column}.catalogue-option>div:last-child{width:100%}}
     .category .number { color: var(--red); font-weight: 900; font-size: 12px; letter-spacing: 1px; }
     .category h3 { margin: 12px 0 7px; color: var(--blue-dark); font-size: 20px; }
     .category p { color: var(--muted); font-size: 14px; margin: 0; }
