@@ -437,6 +437,18 @@ return String(value ?? "").replace(/[&<>"']/g, char => ({
 })[char]);
 }
 
+function describeAdminError(error) {
+const details = [];
+if (error?.message) details.push(error.message);
+for (const key of ["code","details","hint","status","statusCode"]) {
+if (error?.[key] !== undefined && error[key] !== null && error[key] !== "") {
+details.push(key + ": " + error[key]);
+}
+}
+if (!details.length) details.push(String(error || "Unknown error"));
+return details.join(" | ");
+}
+
 function notify(message,error=false) {
 $("globalMessage").innerHTML =
 `<div class="message ${error ? "error" : "success"}">${escapeHTML(message)}</div>`;
@@ -575,6 +587,7 @@ button.disabled = true;
 
 loginNotify("Signing in...");
 
+let authenticationSucceeded = false;
 try {
 const {error} = await db.auth.signInWithPassword({
 email:$("loginEmail").value.trim(),
@@ -582,12 +595,19 @@ password:$("loginPassword").value
 });
 
 if(error) throw error;
+authenticationSucceeded = true;
 
 await enterDashboard();
 
 } catch(error) {
-await db.auth.signOut();
-loginNotify(error.message || "Login failed.",true);
+const message = describeAdminError(error);
+if (!$("dashboard").classList.contains("hidden")) {
+notify("Sign-in succeeded, but the administrator dashboard could not finish loading: " + message, true);
+} else if (authenticationSucceeded) {
+loginNotify("Your credentials were accepted, but administrator verification or dashboard setup failed: " + message, true);
+} else {
+loginNotify("Sign-in could not be completed: " + message, true);
+}
 
 } finally {
 button.disabled = false;
@@ -653,9 +673,8 @@ try {
 await enterDashboard();
 
 } catch(error) {
-await db.auth.signOut();
 $("loginScreen").classList.remove("hidden");
-loginNotify(error.message,true);
+loginNotify("A saved session was found, but the administrator dashboard could not load: " + describeAdminError(error),true);
 }
 }
 
@@ -878,6 +897,8 @@ event.preventDefault();
 const button = $("saveProductBtn");
 button.disabled = true;
 button.textContent = "Saving...";
+let saveStage = "validating product details";
+let productRecordSaved = false;
 
 try {
 const id = $("productId").value;
@@ -895,6 +916,7 @@ const selectedFiles = Array.from($("productImages").files || []);
 const existingProduct = id ? products.find(p => p.id===id) : null;
 let existingGalleryCount = 0;
 if(id){
+saveStage = "checking existing product pictures";
 const {count,error:countError}=await db.from("tts_product_images").select("id",{count:"exact",head:true}).eq("product_id",id);
 if(countError) throw countError;
 existingGalleryCount = count || 0;
@@ -904,6 +926,7 @@ const totalPictureCount = existingGalleryCount + (hasMainImage ? 1 : 0) + select
 if(totalPictureCount > 100) throw new Error("A product can have a maximum of 100 pictures in total, including its main picture. This save would result in "+totalPictureCount+".");
 let imageUrl = existingProduct?.image_url || null;
 const uploadedImages = [];
+saveStage = "uploading product pictures";
 for(const file of selectedFiles) uploadedImages.push(await uploadProductImage(file));
 if(!imageUrl && uploadedImages.length) imageUrl = uploadedImages[0];
 
@@ -926,6 +949,7 @@ is_active:$("productActive").checked
 let result;
 
 let savedProductId = id;
+saveStage = "saving the product record";
 if(id) {
 result = await db.from("tts_products").update(payload).eq("id",id);
 } else {
@@ -933,8 +957,11 @@ result = await db.from("tts_products").insert(payload).select("id").single();
 if(!result.error) savedProductId = result.data.id;
 }
 if(result.error) throw result.error;
+productRecordSaved = true;
+if (savedProductId) $("productId").value = savedProductId;
 
 if(uploadedImages.length) {
+saveStage = "saving the product gallery pictures";
 const {data:latestImages,error:latestError}=await db.from("tts_product_images").select("sort_order").eq("product_id",savedProductId).order("sort_order",{ascending:false}).limit(1);
 if(latestError) throw latestError;
 const nextSort=(latestImages?.[0]?.sort_order || 0)+1;
@@ -949,11 +976,17 @@ if(imageError) throw imageError;
 
 notify(id ? "Product updated successfully. New pictures added to its gallery." : "Product added successfully.");
 
+saveStage = "refreshing the product catalogue";
 resetProductForm();
 await loadProducts();
 
 } catch(error) {
-notify("Could not save product: "+error.message,true);
+const detail = describeAdminError(error);
+if (productRecordSaved) {
+notify("The product record was saved, but the next step failed (" + saveStage + "): " + detail + ". The product ID has been retained so you can retry without creating a duplicate.", true);
+} else {
+notify("Could not save product (" + saveStage + "): " + detail, true);
+}
 
 } finally {
 button.disabled = false;
