@@ -601,8 +601,10 @@ await enterDashboard();
 
 } catch(error) {
 const message = describeAdminError(error);
-if (authenticationSucceeded || !$("dashboard").classList.contains("hidden")) {
+if (!$("dashboard").classList.contains("hidden")) {
 notify("Sign-in succeeded, but the administrator dashboard could not finish loading: " + message, true);
+} else if (authenticationSucceeded) {
+loginNotify("Your credentials were accepted, but administrator verification or dashboard setup failed: " + message, true);
 } else {
 loginNotify("Sign-in could not be completed: " + message, true);
 }
@@ -671,9 +673,8 @@ try {
 await enterDashboard();
 
 } catch(error) {
-await db.auth.signOut();
 $("loginScreen").classList.remove("hidden");
-loginNotify(error.message,true);
+loginNotify("A saved session was found, but the administrator dashboard could not load: " + describeAdminError(error),true);
 }
 }
 
