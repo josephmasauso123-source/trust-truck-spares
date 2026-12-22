@@ -162,7 +162,7 @@
 .photo-viewer{display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.97);color:#fff;align-items:center;justify-content:center;padding:58px 12px 24px}
 .photo-viewer.open{display:flex}
 .photo-viewer-stage{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
-.photo-viewer-stage img{max-width:100%;max-height:calc(100% - 95px);width:auto;height:auto;object-fit:contain;touch-action:pan-y}
+.photo-viewer-stage img{max-width:min(96vw,1800px);max-height:calc(100dvh - 115px);width:auto;height:auto;object-fit:contain;touch-action:pan-y}
 .photo-viewer-caption{text-align:center;max-width:850px;padding:0 12px}
 .photo-viewer-caption strong{display:block;font-size:17px}
 .photo-viewer-caption p{margin:4px 0 0;color:#e1e5ee;font-size:14px}
@@ -724,7 +724,7 @@ enquiryForm.addEventListener("submit", async function(event) {
       }).join("");
       copy.appendChild(section);
     }
-    details.innerHTML="";details.appendChild(copy);modal.classList.add("open");document.body.style.overflow="hidden";
+    const fullPage=document.createElement("a");fullPage.className="btn btn-red";fullPage.href="product.html?id="+encodeURIComponent(productId);fullPage.textContent="View Full Product Page";fullPage.style.marginTop="16px";copy.appendChild(fullPage);details.innerHTML="";details.appendChild(copy);modal.classList.add("open");document.body.style.overflow="hidden";
   }
   function closeProduct(){modal.classList.remove("open");document.body.style.overflow="";details.innerHTML="";}
   ["liveProductGrid","featuredProductGrid"].forEach(id=>{
