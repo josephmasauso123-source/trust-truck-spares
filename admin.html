@@ -188,7 +188,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 </select>
 </div>
 <div>
-<label>Product pictures (JPG, PNG or WebP, max 10 MB each, up to 10 pictures)</label>
+<label>Product pictures (JPG, PNG or WebP, max 10 MB each, up to 100 pictures)</label>
 <input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
 <small>Choose several pictures at once. When editing, new pictures are added to the existing gallery.</small>
 <div id="existingProductGallery" style="display:none;margin-top:12px"></div>
@@ -782,7 +782,12 @@ throw new Error("Price cannot be negative.");
 }
 
 const selectedFiles = Array.from($("productImages").files || []);
-if(selectedFiles.length > 10) throw new Error("You can upload up to 10 pictures at a time.");
+if(selectedFiles.length > 100) throw new Error("You can select up to 100 new pictures at a time.");
+if(id){
+const {count:existingCount,error:countError}=await db.from("tts_product_images").select("id",{count:"exact",head:true}).eq("product_id",id);
+if(countError) throw countError;
+if((existingCount||0)+selectedFiles.length>100) throw new Error("This product can have a maximum of 100 additional gallery pictures. It currently has "+(existingCount||0)+".");
+}
 const existingProduct = id ? products.find(p => p.id===id) : null;
 let imageUrl = existingProduct?.image_url || null;
 const uploadedImages = [];
@@ -1240,5 +1245,82 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
 })();
 </script>
   
+
+<script>
+/* Flexible product standards editor: battery, oil, manufacturer and general specifications. */
+(function(){
+  const form=$("productForm");
+  const panel=document.createElement("div");
+  panel.className="panel";
+  panel.id="productStandardsPanel";
+  panel.innerHTML=`
+    <h3>Product Standards & Specifications</h3>
+    <p>Add manufacturer standards and technical specifications such as battery voltage, Ah, dimensions, terminal type, oil viscosity, API and ACEA grades.</p>
+    <div class="grid2">
+      <div><label>Standard group</label><select id="standardGroup"><option value="manufacturer">Manufacturer / Brand Standard</option><option value="battery">Battery Specification</option><option value="oil">Oil Specification</option><option value="general">General Specification</option></select></div>
+      <div><label>Standard name *</label><input id="standardName" maxlength="120" placeholder="e.g. Voltage, API, Manufacturer Standard"></div>
+      <div><label>Value *</label><input id="standardValue" maxlength="300" placeholder="e.g. 12V, API CK-4, DIN"></div>
+      <div><label>Unit (optional)</label><input id="standardUnit" maxlength="40" placeholder="e.g. Ah, mm, °C"></div>
+    </div>
+    <label>Notes (optional)</label><textarea id="standardNotes" maxlength="500" placeholder="Additional details"></textarea>
+    <div class="form-actions"><button type="button" class="secondary" id="addStandardBtn">Add Standard</button><button type="button" class="primary" id="saveStandardsBtn" disabled>Save Standards</button></div>
+    <div id="standardsMessage" class="message">Save the product first, then add and save its standards here.</div>
+    <div id="standardsList"></div>
+  `;
+  form.insertAdjacentElement("afterend",panel);
+  let rows=[];
+  let loadedProductId=null;
+  const esc=escapeHTML;
+  function render(){
+    $("standardsList").innerHTML=rows.length?rows.map((r,i)=>`<div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0"><strong>${esc(r.standard_name)}</strong>: ${esc(r.standard_value)} ${esc(r.unit||"")}<br><small>${esc(r.standard_group)} ${r.notes?" · "+esc(r.notes):""}</small><button type="button" class="danger" data-remove-standard="${i}" style="float:right;padding:5px 8px">Remove</button><div style="clear:both"></div></div>`).join(""):'<p>No standards added yet.</p>';
+    $("saveStandardsBtn").disabled=!$("productId").value;
+  }
+  async function load(productId){
+    loadedProductId=productId; rows=[];
+    $("standardsMessage").textContent="Loading saved standards...";
+    const {data,error}=await db.from("tts_product_standards").select("id,standard_group,standard_name,standard_value,unit,notes,sort_order,is_active").eq("product_id",productId).order("sort_order").order("id");
+    if(error){$("standardsMessage").textContent="Could not load standards: "+error.message;return;}
+    rows=(data||[]).map(x=>({...x}));
+    $("standardsMessage").textContent="Add as many manufacturer and technical standards as needed, then save.";
+    render();
+  }
+  const originalEdit=window.editProduct;
+  window.editProduct=async function(id){originalEdit(id);await load(id);};
+  $("addStandardBtn").addEventListener("click",()=>{
+    const name=$("standardName").value.trim(),value=$("standardValue").value.trim();
+    if(!name||!value){$("standardsMessage").textContent="Enter both a standard name and value.";return;}
+    rows.push({standard_group:$("standardGroup").value,standard_name:name,standard_value:value,unit:$("standardUnit").value.trim()||null,notes:$("standardNotes").value.trim()||null,is_active:true});
+    $("standardName").value="";$("standardValue").value="";$("standardUnit").value="";$("standardNotes").value="";
+    $("standardsMessage").textContent="Standard added to the list. Select Save Standards to store your changes.";
+    render();
+  });
+  $("standardsList").addEventListener("click",event=>{
+    const button=event.target.closest("[data-remove-standard]");
+    if(!button)return;
+    rows.splice(Number(button.dataset.removeStandard),1);render();
+  });
+  $("saveStandardsBtn").addEventListener("click",async()=>{
+    const productId=$("productId").value;
+    if(!productId){$("standardsMessage").textContent="Save the product before saving standards.";return;}
+    const button=$("saveStandardsBtn");button.disabled=true;button.textContent="Saving...";
+    try{
+      const {error:deleteError}=await db.from("tts_product_standards").delete().eq("product_id",productId);
+      if(deleteError)throw deleteError;
+      if(rows.length){
+        const payload=rows.map((r,index)=>({product_id:productId,standard_group:r.standard_group,standard_name:r.standard_name,standard_value:r.standard_value,unit:r.unit||null,notes:r.notes||null,sort_order:index,is_active:true}));
+        const {error}=await db.from("tts_product_standards").insert(payload);
+        if(error)throw error;
+      }
+      $("standardsMessage").textContent="Product standards saved successfully.";
+      await load(productId);
+    }catch(error){$("standardsMessage").textContent="Could not save standards: "+error.message;}
+    finally{button.disabled=false;button.textContent="Save Standards";render();}
+  });
+  const originalReset=window.resetProductForm;
+  window.resetProductForm=function(){originalReset();rows=[];loadedProductId=null;$("standardsMessage").textContent="Save the product first, then add and save its standards here.";render();};
+  render();
+})();
+</script>
+
 </body>
 </html>
