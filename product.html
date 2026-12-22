@@ -52,7 +52,9 @@ if(!id){status.textContent="No product was selected. Please return to the produc
 try{
 const {data:p,error}=await db.from("tts_public_products_with_goods_brand").select("*").eq("id",id).single();
 if(error||!p)throw error||new Error("Product not found");
-const gallery=(Array.isArray(p.product_images)?p.product_images:[]).map(x=>typeof x==="string"?{url:x,title:"",description:""}:{url:x.image_url||x.url||"",title:x.title||"",description:x.description||""}).filter(x=>x.url);
+const {data:galleryRows,error:galleryError}=await db.from("tts_product_images").select("image_url,title,description,sort_order").eq("product_id",id).order("sort_order");
+if(galleryError)console.warn("Additional product pictures could not be loaded:",galleryError);
+const gallery=(galleryRows||[]).map(x=>({url:x.image_url,title:x.title||"",description:x.description||""})).filter(x=>x.url);
 const photos=[...new Map([...(p.image_url?[{url:p.image_url,title:p.name,description:""}]:[]),...gallery].map(x=>[x.url,x])).values()];
 const {data:standards,error:se}=await db.from("tts_product_standards").select("standard_group,standard_name,standard_value,unit,notes,sort_order").eq("product_id",id).eq("is_active",true).order("sort_order");
 if(se)throw se;
