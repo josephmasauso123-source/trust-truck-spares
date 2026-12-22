@@ -563,10 +563,13 @@ function render() {
     try {
       const {data:promoRows,error:promoError}=await db.from("tts_public_active_promotions").select("*");
       if(promoError) throw promoError;
-      promotionsByProduct = new Map((promoRows||[]).map(row=>[row.id,row]));
-      const visiblePromos=(promoRows||[]).filter(row=>row.show_price && row.original_price!==null);
-      document.getElementById("homePromotionsGrid").innerHTML=visiblePromos.map(row=>productCard({...row,price:row.original_price})).join("");
-      document.getElementById("homePromotionsSection").style.display=visiblePromos.length?"":"none";
+      const visiblePromos=(promoRows||[]).filter(row=>row.show_price===true && row.original_price!==null && row.original_price!==undefined && Number.isFinite(Number(row.original_price)) && Number.isFinite(Number(row.promotional_price)));
+      promotionsByProduct = new Map(visiblePromos.map(row=>[row.id,row]));
+      const homePromotionsGrid=document.getElementById("homePromotionsGrid");
+      const homePromotionsSection=document.getElementById("homePromotionsSection");
+      if(!homePromotionsGrid || !homePromotionsSection) throw new Error("Homepage promotions section is missing.");
+      homePromotionsGrid.innerHTML=visiblePromos.map(row=>productCard({...row,price:row.original_price})).join("");
+      homePromotionsSection.style.display=visiblePromos.length?"block":"none";
     } catch(promoError) {
       console.warn("Promotions could not be loaded; regular catalogue will continue:",promoError);
     }
