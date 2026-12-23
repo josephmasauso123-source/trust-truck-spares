@@ -79,9 +79,12 @@
     .kicker { color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
     h2.section-title { font-size: clamp(29px, 4vw, 42px); line-height: 1.13; letter-spacing: -1px; color: var(--blue-dark); margin: 10px 0 12px; }
     .section-head p { color: var(--muted); margin: 0; }
-    .brand-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
-    .brand-card { border: 1px solid var(--line); border-radius: 14px; padding: 22px 16px; text-align: center; background: white; font-weight: 800; color: var(--blue-dark); box-shadow: 0 5px 18px rgba(18,39,83,.035); }
-    .brand-card span { display: block; color: var(--red); font-size: 10px; letter-spacing: 1.2px; margin-top: 5px; }
+    .brand-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(185px,1fr)); gap: 18px; align-items: stretch; }
+    .brand-card { min-width:0; min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px solid #dce3ed; border-radius:16px; padding:20px 16px; text-align:center; background:#fff; font-weight:800; color:#102b66; box-shadow:0 7px 22px rgba(18,39,83,.07); transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; overflow-wrap:anywhere; }
+    .brand-card:hover { transform:translateY(-3px); border-color:#9db3d5; box-shadow:0 13px 28px rgba(18,39,83,.13); }
+    .brand-card img { display:block; width:100%; height:82px; max-width:150px; object-fit:contain; margin:0 auto 4px; background:#fff; border-radius:8px; }
+    .brand-card strong { display:block; color:#102b66; font-size:15px; line-height:1.35; }
+    .brand-card span { display:block; color:#9c2630; font-size:10px; font-weight:800; letter-spacing:1.1px; margin-top:2px; }
     .soft { background: var(--paper); }
     .category-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:18px; align-items:stretch; }
     .category { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 25px; box-shadow: 0 8px 24px rgba(18,39,83,.045); min-height: 190px; }
