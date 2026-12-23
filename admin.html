@@ -1659,10 +1659,13 @@ appearanceGet("saveAppearanceBtn").addEventListener("click",async()=>{
   if(logoFile)logo=await uploadAppearanceImage(logoFile);
   const {error}=await db.from("tts_site_appearance").upsert({page_key:target,background_url:background,logo_url:logo,updated_at:new Date().toISOString()},{onConflict:"page_key"});
   if(error)throw error;
+  const verified=await db.from("tts_site_appearance").select("background_url,logo_url").eq("page_key",target).single();
+  if(verified.error)throw verified.error;
+  if((background&&verified.data.background_url!==background)||(logo&&verified.data.logo_url!==logo))throw new Error("The saved image could not be verified.");
   $("appearanceBackground").value="";$("appearanceLogo").value="";
   await loadAppearanceSettings();
-  $("appearanceMessage").textContent="Saved successfully. This page will use its new background/logo on the public website.";
- }catch(error){$("appearanceMessage").textContent="Could not save images: "+appearanceError(error);}
+  $("appearanceMessage").textContent=(background||logo)?"SUCCESS: Image uploaded and verified for "+target+". Refresh the matching public page.":"NOT ADDED: No image was selected.";
+ }catch(error){$("appearanceMessage").textContent="NOT ADDED: "+appearanceError(error);}
  finally{button.disabled=false;button.textContent="Save Background & Logo";}
 });
 appearanceGet("clearAppearanceBtn").addEventListener("click",async()=>{
