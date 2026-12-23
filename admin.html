@@ -1685,7 +1685,7 @@ const appearanceGet=window.ttsAdminGet;
 const appearanceEscape=window.ttsAdminEscapeHTML;
 const formatAppearanceError=error=>[error?.message,error?.code,error?.details,error?.hint].filter(Boolean).join(" | ")||String(error||"Unknown error");
 function appearanceTargetLabel(key){
- const fixed={"home":"Homepage","contact":"Contact page","products":"Products catalogue","goods-products":"Goods Products catalogue","goods-brands":"Goods Product Brands directory","truck-models":"Truck Models directory","product-detail":"Product detail pages","about":"About page"};
+ const fixed={"home":"Homepage","contact":"Contact page","products":"Products catalogue","goods-products":"Goods Products catalogue","goods-brands":"Product Brands main page","truck-models":"Truck Models directory","product-detail":"Product detail pages","about":"About page"};
  if(fixed[key])return fixed[key];
  if(key.startsWith("truck-model:"))return key.slice(12)+" truck model";
  if(key.startsWith("goods-brand:"))return key.slice(12)+" product brand";
