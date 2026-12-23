@@ -1644,9 +1644,9 @@ async function uploadAppearanceImage(file){
  if(error)throw error;
  return appearanceDb.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
 }
-$("appearanceTarget").addEventListener("change",loadAppearanceSettings);
-$("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
-$("saveAppearanceBtn").addEventListener("click",async()=>{
+appearanceGet("appearanceTarget").addEventListener("change",loadAppearanceSettings);
+appearanceGet("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
+appearanceGet("saveAppearanceBtn").addEventListener("click",async()=>{
  const db=appearanceDb;const $=appearanceGet;
  const button=$("saveAppearanceBtn");button.disabled=true;button.textContent="Uploading...";
  try{
@@ -1665,7 +1665,7 @@ $("saveAppearanceBtn").addEventListener("click",async()=>{
  }catch(error){$("appearanceMessage").textContent="Could not save images: "+appearanceError(error);}
  finally{button.disabled=false;button.textContent="Save Background & Logo";}
 });
-$("clearAppearanceBtn").addEventListener("click",async()=>{
+appearanceGet("clearAppearanceBtn").addEventListener("click",async()=>{
  const db=appearanceDb;const $=appearanceGet;
  const target=$("appearanceTarget").value;
  if(!confirm("Remove the saved background and logo for "+target+"?"))return;
