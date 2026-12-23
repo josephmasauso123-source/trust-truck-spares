@@ -64,16 +64,17 @@
   }else if(path==="truck-brand.html"){key="truck-model:"+q.get("brand");}
   try{
    const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0v30m2");
+   const keys=path==="products.html"&&q.get("goods")?[key,"goods-products"]:[key];
    const {data,error}=await client.from("tts_site_appearance")
-    .select("page_key,background_url,updated_at")
-    .eq("page_key",key).maybeSingle();
+    .select("page_key,background_url,updated_at").in("page_key",keys);
    if(error)throw error;
-   if(!data?.background_url){
+   const record=(data||[]).find(x=>x.page_key===key)||(data||[]).find(x=>x.page_key==="goods-products");
+   if(!record?.background_url){
     document.documentElement.dataset.ttsBackgroundStatus="not-added";
     return;
    }
-   const version=data.updated_at||"1";
-   const url=data.background_url+(data.background_url.includes("?")?"&":"?")+"v="+encodeURIComponent(version);
+   const version=record.updated_at||"1";
+   const url=record.background_url+(record.background_url.includes("?")?"&":"?")+"v="+encodeURIComponent(version);
    const image=new Image();
    image.decoding="async";
    image.onload=()=>{
