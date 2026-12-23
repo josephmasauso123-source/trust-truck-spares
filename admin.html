@@ -1633,6 +1633,17 @@ async function loadAppearanceSettings(){
   $("appearanceMessage").textContent="Saved appearance loaded for "+target+".";
  }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. Run the appearance SQL migration first. "+appearanceError(error);}
 }
+
+async function uploadAppearanceImage(file){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Only JPG, PNG and WebP images are allowed.");
+ if(file.size>10*1024*1024)throw new Error("Image must not exceed 10 MB.");
+ const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+ const path="appearance/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const {error}=await appearanceDb.storage.from("tts-products").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+ if(error)throw error;
+ return appearanceDb.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
+}
 $("appearanceTarget").addEventListener("change",loadAppearanceSettings);
 $("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
 $("saveAppearanceBtn").addEventListener("click",async()=>{
@@ -1643,8 +1654,8 @@ $("saveAppearanceBtn").addEventListener("click",async()=>{
   if(current.error)throw current.error;
   let background=current.data?.background_url||null,logo=current.data?.logo_url||null;
   const bgFile=$("appearanceBackground").files[0],logoFile=$("appearanceLogo").files[0];
-  if(bgFile)background=await uploadProductImage(bgFile);
-  if(logoFile)logo=await uploadProductImage(logoFile);
+  if(bgFile)background=await uploadAppearanceImage(bgFile);
+  if(logoFile)logo=await uploadAppearanceImage(logoFile);
   const {error}=await db.from("tts_site_appearance").upsert({page_key:target,background_url:background,logo_url:logo,updated_at:new Date().toISOString()},{onConflict:"page_key"});
   if(error)throw error;
   $("appearanceBackground").value="";$("appearanceLogo").value="";
