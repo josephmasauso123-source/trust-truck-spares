@@ -44,6 +44,29 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
 })();
+/* Readability layer: keep page copy on clear, high-contrast surfaces while backgrounds remain visible around it. */
+(function(){
+ const css=`
+ .tts-readable-panel{background:rgba(255,255,255,.97)!important;color:#172033!important;border:1px solid #dce3ed!important;border-radius:16px!important;padding:18px!important;box-shadow:0 8px 24px rgba(16,35,65,.12)!important}
+ .tts-readable-panel h1,.tts-readable-panel h2,.tts-readable-panel h3,.tts-readable-panel h4,.tts-readable-panel strong,.tts-readable-panel label{color:#102b66!important}
+ .tts-readable-panel p,.tts-readable-panel li,.tts-readable-panel span,.tts-readable-panel small,.tts-readable-panel div{color:#263447}
+ .tts-readable-panel a{color:#174d9b!important}
+ .tts-readable-panel .btn,.tts-readable-panel button{color:#fff!important}
+ #products .section-head,#brands .section-head,#featured .section-head,#promotionsSection .section-head,#homePromotionsSection .section-head,#contact .section-head,#customer-enquiry .section-head,#about .about-copy,#products .catalogue-tools,#customer-enquiry form,#contact .category{background:rgba(255,255,255,.97)!important;color:#172033!important;border:1px solid #dce3ed!important;border-radius:16px!important;padding:18px!important;box-shadow:0 8px 24px rgba(16,35,65,.10)!important}
+ #products .section-head h2,#brands .section-head h2,#featured .section-head h2,#promotionsSection .section-head h2,#homePromotionsSection .section-head h2,#contact .section-head h2,#customer-enquiry .section-head h2,#about .about-copy h2{color:#102b66!important}
+ #products .section-head p,#brands .section-head p,#featured .section-head p,#promotionsSection .section-head p,#homePromotionsSection .section-head p,#contact .section-head p,#customer-enquiry .section-head p,#about .about-copy p{color:#344256!important}
+ #products .category,#featured .category,#promotionsSection .category,#homePromotionsSection .category,#contact .category{background:#fff!important;color:#172033!important}
+ #products .category h3,#featured .category h3,#promotionsSection .category h3,#homePromotionsSection .category h3,#contact .category h3{color:#102b66!important}
+ #products .category p,#featured .category p,#promotionsSection .category p,#homePromotionsSection .category p,#contact .category p{color:#46566b!important}
+ #status.panel{background:rgba(255,255,255,.98)!important;color:#172033!important}
+ #status.panel *{color:#172033}
+ #status.panel h1,#status.panel h2,#status.panel h3,#status.panel strong{color:#102b66!important}
+ `;
+ if(!document.getElementById("tts-readable-content-style")){
+  const style=document.createElement("style");style.id="tts-readable-content-style";style.textContent=css;document.head.appendChild(style);
+ }
+ document.querySelectorAll("#products .section-head,#brands .section-head,#featured .section-head,#promotionsSection .section-head,#homePromotionsSection .section-head,#contact .section-head,#customer-enquiry .section-head,#about .about-copy,#products .catalogue-tools,#customer-enquiry form,#contact .category").forEach(el=>el.classList.add("tts-readable-panel"));
+})();
 /* Page-specific background loader: preload the final cache-busted image once,
    then apply it to one intended content region. Never paint the whole body. */
 (function(){
@@ -52,9 +75,9 @@
   const q=new URLSearchParams(location.search);
   let key="home",targetSelector=".hero",mode="hero";
   if(path==="contact.html"){key="contact";targetSelector="#contact";mode="section";}
-  else if(path==="products.html"){key=q.get("goods")?"goods-brand:"+q.get("goods"):"goods-products";}
+  else if(path==="products.html"){key=q.get("goods")?"goods-brand:"+q.get("goods"):"goods-products";targetSelector="#products";mode="section";}
   else if(path==="product.html"){key="product-detail";targetSelector="main";mode="section";}
-  else if(path==="about.html"){key="about";}
+  else if(path==="about.html"){key="about";targetSelector="#about";mode="section";}
   else if(path==="brands.html"){
    if(q.get("view")==="goods"||location.hash.toLowerCase()==="#goods-brands"){
     key="goods-brands";targetSelector="#goods-brands";mode="section";
