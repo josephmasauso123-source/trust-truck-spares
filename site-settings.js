@@ -230,8 +230,8 @@
    text-shadow:none!important;
   }
   body :where(button:hover,.btn:hover,[type=button]:hover,[type=submit]:hover){
-   background:var(--tts-brand-blue)!important;
-   color:#fff!important;
+   background:#eef3fb!important;
+   color:var(--tts-brand-red)!important;
   }
   body :where(input,select,textarea){color:var(--tts-brand-blue)!important}
   body :where(input::placeholder,textarea::placeholder){color:#49638c!important;opacity:1}
