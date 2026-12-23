@@ -62,6 +62,34 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 .empty{text-align:center;padding:25px;color:var(--muted)}
 .form-actions{display:flex;gap:8px;flex-wrap:wrap}
 #productForm{scroll-margin-top:15px}
+
+/* Professional appearance and brand-symbol manager */
+.appearance-intro{color:#46566b;max-width:850px;line-height:1.65}
+.appearance-editor,.appearance-saved{background:#fff;border:1px solid #d5deea;border-radius:16px;padding:22px;box-shadow:0 8px 26px rgba(16,43,70,.07);margin-bottom:18px}
+.appearance-editor h3,.appearance-saved h3{color:#102b46;font-size:19px;margin:0 0 8px}
+.appearance-editor p,.appearance-saved p{color:#405168;line-height:1.6}
+.appearance-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.appearance-field{min-width:0;padding:16px;border:1px solid #d8e1ec;border-radius:12px;background:#f8fafc}
+.appearance-field label{display:block;color:#102b46;font-size:14px;font-weight:800;margin-bottom:8px}
+.appearance-field input{margin:8px 0 0;color:#1d2b3c;background:#fff}
+.appearance-preview{min-height:104px;margin-top:12px;padding:12px;border:1px dashed #aebdce;border-radius:10px;background:#fff;color:#34445a;display:flex;align-items:center;justify-content:center;text-align:center}
+.appearance-preview img{max-width:100%;max-height:150px;object-fit:contain;border-radius:8px}
+.appearance-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.appearance-status{display:block;padding:12px 14px;border-radius:9px;background:#eaf1f8;color:#102b46;font-weight:700;line-height:1.5}
+.appearance-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px;margin-top:18px}
+.appearance-card{min-width:0;border:1px solid #d8e1ec;border-radius:13px;background:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(16,43,70,.06)}
+.appearance-card-head{padding:13px 15px;background:#102b46;color:#fff;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.appearance-card-body{padding:14px;color:#26374b}
+.appearance-card-images{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.appearance-image-slot{min-width:0;text-align:center;color:#33465d;font-size:12px;font-weight:700}
+.appearance-image-slot img{display:block;width:100%;height:94px;object-fit:contain;background:#f1f5f9;border:1px solid #dce4ed;border-radius:8px;margin-bottom:6px}
+.appearance-image-empty{height:94px;display:grid;place-items:center;background:#f1f5f9;border:1px dashed #b7c4d3;border-radius:8px;color:#53657a;margin-bottom:6px}
+.appearance-card .secondary{background:#e6edf5;color:#102b46;border:1px solid #cbd6e2}
+.symbol-field{margin:12px 0 15px;padding:13px;background:#f5f8fc;border:1px solid #d8e1ec;border-radius:10px}
+.symbol-field label{display:block;margin-bottom:5px}
+.symbol-preview{min-height:64px;margin-top:8px;display:flex;align-items:center;gap:12px;color:#405168}
+.symbol-preview img{width:66px;height:66px;object-fit:contain;background:#fff;border:1px solid #dce4ed;border-radius:9px;padding:4px}
+@media(max-width:650px){.appearance-fields{grid-template-columns:1fr}.appearance-editor,.appearance-saved{padding:15px}.appearance-card-grid{grid-template-columns:1fr}}
 @media(max-width:650px){
 .container{padding:12px}
 .cards{grid-template-columns:1fr 1fr}
@@ -267,25 +295,26 @@ Product is active
 <div class="table-wrap"><table><thead><tr><th>Product</th><th>Regular Price</th><th>Discount</th><th>Promotion Price</th><th>Action</th></tr></thead><tbody id="promotionsTable"></tbody></table></div><p id="promotionsListMessage" role="status"></p></div>
 </section>
 <section id="brandsPage" class="hidden">
-<h2>Brand Management</h2>
+<h2>Truck Model Management</h2>
 <div class="panel">
-<h3 id="brandFormTitle">Add Brand</h3>
+<h3 id="brandFormTitle">Add Truck Model</h3>
 <form id="brandForm">
 <input type="hidden" id="brandId">
-<label>Brand name *</label>
+<label>Truck model / manufacturer name *</label>
 <input id="brandName" required placeholder="e.g. Mercedes-Benz">
+<div class="symbol-field"><label for="brandSymbol">Truck model symbol / logo (optional)</label><input id="brandSymbol" type="file" accept="image/jpeg,image/png,image/webp"><div id="brandSymbolPreview" class="symbol-preview">No symbol selected</div></div>
 <div class="form-actions">
-<button class="primary" type="submit" id="saveBrandBtn">Save Brand</button>
+<button class="primary" type="submit" id="saveBrandBtn">Save Truck Model</button>
 <button class="secondary" type="button" id="clearBrandBtn">Clear</button>
 </div>
 </form>
 </div>
 <div class="panel">
 <div class="toolbar">
-<input id="brandSearch" placeholder="Search brands...">
+<input id="brandSearch" placeholder="Search truck models...">
 <button class="secondary" id="refreshBrands" type="button">Refresh</button>
 </div>
-<div class="table-wrap"><table><thead><tr><th>Brand</th><th>Actions</th></tr></thead><tbody id="brandsTable"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Truck Model</th><th>Actions</th></tr></thead><tbody id="brandsTable"></tbody></table></div>
 </div>
 </section>
 
@@ -298,6 +327,7 @@ Product is active
 <input type="hidden" id="goodsBrandId">
 <label>Product brand / distributor name *</label>
 <input id="goodsBrandName" required maxlength="100" placeholder="e.g. Bosch, Fleetguard, Sachs">
+<div class="symbol-field"><label for="goodsBrandSymbol">Product brand / distributor symbol (optional)</label><input id="goodsBrandSymbol" type="file" accept="image/jpeg,image/png,image/webp"><div id="goodsBrandSymbolPreview" class="symbol-preview">No symbol selected</div></div>
 <div class="form-actions">
 <button class="primary" type="submit" id="saveGoodsBrandBtn">Save Product Brand / Distributor</button>
 <button class="secondary" type="button" id="clearGoodsBrandBtn">Clear</button>
@@ -382,9 +412,10 @@ Product is active
 
 <section id="appearancePage" class="hidden">
 <h2>Background &amp; Branding</h2>
-<p>Manage backgrounds and brand symbols across the public website. Upload JPG, PNG or WebP images (maximum 10 MB).</p>
-<div class="panel">
-<label for="appearanceTarget">Choose page or brand</label>
+<p class="appearance-intro">Control the look of every public page from one place. Upload clear background photographs and brand symbols. Every saved item is shown below in a high-contrast card, with a preview and an Edit action. JPG, PNG and WebP files up to 10 MB are supported.</p>
+<div class="appearance-editor">
+<h3>Appearance editor</h3><p>Choose a page or brand, add its background and/or symbol, then save. Existing images stay in place when you only replace one image.</p>
+<label for="appearanceTarget">Page or brand to customise</label>
 <select id="appearanceTarget">
 <option value="home">Homepage</option>
 <option value="contact">Contact page</option>
@@ -403,24 +434,23 @@ Product is active
 <option value="truck-model:Shacman">Shacman model page</option>
 <option value="truck-model:HOWO">HOWO model page</option>
 </select>
-<div class="grid2" style="margin-top:14px">
-<div><label for="appearanceBackground">Page background image</label><input id="appearanceBackground" type="file" accept="image/jpeg,image/png,image/webp"><div id="appearanceBackgroundPreview"></div></div>
-<div><label for="appearanceLogo">Brand symbol / logo (optional)</label><input id="appearanceLogo" type="file" accept="image/jpeg,image/png,image/webp"><div id="appearanceLogoPreview"></div></div>
+<div class="appearance-fields">
+<div class="appearance-field"><label for="appearanceBackground">Page background photograph</label><input id="appearanceBackground" type="file" accept="image/jpeg,image/png,image/webp"><div id="appearanceBackgroundPreview" class="appearance-preview">No background selected</div></div>
+<div class="appearance-field"><label for="appearanceLogo">Brand symbol / logo</label><input id="appearanceLogo" type="file" accept="image/jpeg,image/png,image/webp"><div id="appearanceLogoPreview" class="appearance-preview">No symbol selected</div></div>
 </div>
-<div class="form-actions">
+<div class="appearance-actions">
 <button class="primary" type="button" id="saveAppearanceBtn">Save Background &amp; Logo</button>
 <button class="secondary" type="button" id="clearAppearanceBtn">Remove Images for This Selection</button>
 <button class="secondary" type="button" id="reloadAppearanceBtn">Reload</button>
 </div>
-<p id="appearanceMessage" role="status"></p>
+<p id="appearanceMessage" class="appearance-status" role="status" aria-live="polite">Choose a page or brand to begin.</p>
 </div>
-<div class="panel">
+<div class="appearance-saved">
 <h3>Saved backgrounds &amp; symbols</h3>
-<p>All saved page backgrounds and brand symbols appear here. Select Edit to load an item into the editor above.</p>
-<div class="form-actions"><button class="secondary" type="button" id="refreshSavedAppearanceBtn">Refresh saved backgrounds</button></div>
+<p>Browse saved images below. Each card clearly identifies its page or brand and shows its background and symbol separately. Select Edit to make changes.</p>
+<div class="appearance-actions"><button class="secondary" type="button" id="refreshSavedAppearanceBtn">Refresh saved items</button></div>
 <div id="savedAppearanceList" aria-live="polite"><p>Loading saved backgrounds...</p></div>
 </div>
-<div class="panel"><h3>Image assignment guide</h3><p>Homepage: sunset truck lineup. Truck Models: truck lineup and each model's matching logo. Goods Product Brands: warehouse image and product-brand logos. Contact, Products, Product details and other pages can each have independent backgrounds.</p></div>
 </section>
 
 <section id="enquiriesPage" class="hidden">
@@ -1128,57 +1158,88 @@ const rows=brands.filter(x=>String(x.name||"").toLowerCase().includes(q));
 $("brandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editBrand('${x.id}')">Edit</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No brands found.</td></tr>';
 }
 function makeSlug(value){return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
-function editBrand(id){const x=brands.find(b=>b.id===id);if(!x)return;$("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Brand";$("saveBrandBtn").textContent="Update Brand";}
-function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Brand";$("saveBrandBtn").textContent="Save Brand";}
-$("brandForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("brandId").value,name=$("brandName").value.trim();if(!name)return;const payload={name,slug:makeSlug(name)};const result=id?await db.from("tts_brands").update(payload).eq("id",id):await db.from("tts_brands").insert(payload);if(result.error){notify("Brand save failed: "+result.error.message,true);return;}notify("Brand saved.");clearBrandForm();await loadBrands();});
-$("clearBrandBtn").addEventListener("click",clearBrandForm);
-$("brandSearch").addEventListener("input",renderBrands);
-$("refreshBrands").addEventListener("click",loadBrands);
-
-
-// Goods brands are managed independently from truck manufacturers.
+async function showBrandSymbolPreview(inputId,previewId,url){
+ const host=$(previewId),file=$(inputId).files[0],src=file?URL.createObjectURL(file):url;
+ host.innerHTML=src?'<img src="'+escapeHTML(src)+'" alt="Brand symbol preview"><span>'+(file?'New symbol selected':'Current saved symbol')+'</span>':'No symbol selected';
+}
+async function saveBrandSymbol(pageKey,file){
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use a JPG, PNG or WebP symbol image.");
+ if(file.size>10*1024*1024)throw new Error("Symbol image must not exceed 10 MB.");
+ const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1],path="appearance/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const {error:uploadError}=await db.storage.from("tts-products").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+ if(uploadError)throw uploadError;
+ const url=db.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
+ const {data:old,error:readError}=await db.from("tts_site_appearance").select("background_url").eq("page_key",pageKey).maybeSingle();
+ if(readError)throw readError;
+ const {error}=await db.from("tts_site_appearance").upsert({page_key:pageKey,background_url:old?.background_url||null,logo_url:url,updated_at:new Date().toISOString()},{onConflict:"page_key"});
+ if(error)throw error;
+}
+async function loadBrands(){
+ const {data,error}=await db.from("tts_brands").select("*").order("name");
+ if(error){notify("Could not load truck models: "+error.message,true);return;}
+ brands=data||[];renderBrands();await loadBrandsAndCategories();
+}
+function renderBrands(){
+ const q=$("brandSearch").value.toLowerCase(),rows=brands.filter(x=>String(x.name||"").toLowerCase().includes(q));
+ $("brandsTable").innerHTML=rows.length?rows.map(x=>'<tr><td>'+escapeHTML(x.name)+'</td><td><div class="actions"><button class="secondary" onclick="editBrand(\''+x.id+'\')">Edit</button></div></td></tr>').join(""):'<tr><td colspan="2" class="empty">No truck models found.</td></tr>';
+}
+function makeSlug(value){return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+async function editBrand(id){
+ const x=brands.find(b=>b.id===id);if(!x)return;
+ $("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Truck Model";$("saveBrandBtn").textContent="Update Truck Model";
+ const {data,error}=await db.from("tts_site_appearance").select("logo_url").eq("page_key","truck-model:"+x.name).maybeSingle();
+ if(error){notify("Could not load truck model symbol: "+error.message,true);return;}
+ $("brandSymbol").value="";await showBrandSymbolPreview("brandSymbol","brandSymbolPreview",data?.logo_url);
+}
+function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Truck Model";$("saveBrandBtn").textContent="Save Truck Model";$("brandSymbolPreview").textContent="No symbol selected";}
+$("brandSymbol").addEventListener("change",()=>showBrandSymbolPreview("brandSymbol","brandSymbolPreview"));
+$("brandForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("brandId").value,name=$("brandName").value.trim(),file=$("brandSymbol").files[0];if(!name)return;
+ const button=$("saveBrandBtn");button.disabled=true;button.textContent="Saving...";
+ try{const payload={name,slug:makeSlug(name)},result=id?await db.from("tts_brands").update(payload).eq("id",id):await db.from("tts_brands").insert(payload);
+  if(result.error)throw result.error;if(file)await saveBrandSymbol("truck-model:"+name,file);
+  notify(file?"Truck model and symbol saved.":"Truck model saved.");clearBrandForm();await loadBrands();
+ }catch(error){notify("Truck model save failed: "+error.message,true);}
+ finally{button.disabled=false;button.textContent=$("brandId").value?"Update Truck Model":"Save Truck Model";}
+});
+$("clearBrandBtn").addEventListener("click",clearBrandForm);$("brandSearch").addEventListener("input",renderBrands);$("refreshBrands").addEventListener("click",loadBrands);
 
 async function loadGoodsBrands(){
-  const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
-  if(error){notify("Could not load product brands / distributors: "+error.message,true);return;}
-  goodsBrands=data||[];
-  renderGoodsBrands();
+ const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
+ if(error){notify("Could not load product brands / distributors: "+error.message,true);return;}
+ goodsBrands=data||[];renderGoodsBrands();
 }
 function renderGoodsBrands(){
-  const q=$("goodsBrandSearch").value.toLowerCase();
-  const rows=goodsBrands.filter(x=>String(x.name||"").toLowerCase().includes(q));
-  $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand('${x.id}')">Edit</button><button class="danger" onclick="deleteGoodsBrand('${x.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No product brands / distributors found.</td></tr>';
+ const q=$("goodsBrandSearch").value.toLowerCase(),rows=goodsBrands.filter(x=>String(x.name||"").toLowerCase().includes(q));
+ $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>'<tr><td>'+escapeHTML(x.name)+'</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand(\''+x.id+'\')">Edit</button><button class="danger" onclick="deleteGoodsBrand(\''+x.id+'\')">Delete</button></div></td></tr>').join(""):'<tr><td colspan="2" class="empty">No product brands / distributors found.</td></tr>';
 }
-function editGoodsBrand(id){
-  const item=goodsBrands.find(x=>x.id===id);if(!item)return;
-  $("goodsBrandId").value=item.id;$("goodsBrandName").value=item.name;
-  $("goodsBrandFormTitle").textContent="Edit Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Update Product Brand / Distributor";
+async function editGoodsBrand(id){
+ const item=goodsBrands.find(x=>x.id===id);if(!item)return;
+ $("goodsBrandId").value=item.id;$("goodsBrandName").value=item.name;$("goodsBrandFormTitle").textContent="Edit Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Update Product Brand / Distributor";
+ const {data,error}=await db.from("tts_site_appearance").select("logo_url").eq("page_key","goods-brand:"+item.name).maybeSingle();
+ if(error){notify("Could not load product brand symbol: "+error.message,true);return;}
+ $("goodsBrandSymbol").value="";await showBrandSymbolPreview("goodsBrandSymbol","goodsBrandSymbolPreview",data?.logo_url);
 }
-function clearGoodsBrandForm(){
-  $("goodsBrandForm").reset();$("goodsBrandId").value="";
-  $("goodsBrandFormTitle").textContent="Add Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Save Product Brand / Distributor";
-}
+function clearGoodsBrandForm(){$("goodsBrandForm").reset();$("goodsBrandId").value="";$("goodsBrandFormTitle").textContent="Add Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Save Product Brand / Distributor";$("goodsBrandSymbolPreview").textContent="No symbol selected";}
+$("goodsBrandSymbol").addEventListener("change",()=>showBrandSymbolPreview("goodsBrandSymbol","goodsBrandSymbolPreview"));
 async function deleteGoodsBrand(id){
-  const item=goodsBrands.find(x=>x.id===id);if(!item)return;
-  if(!confirm("Delete the product brand / distributor \""+item.name+"\"? This cannot be undone."))return;
-  const {error}=await db.from("tts_goods_brands").delete().eq("id",id);
-  if(error){notify("Goods brand delete failed: "+error.message,true);return;}
-  notify("Goods brand deleted.");clearGoodsBrandForm();await loadGoodsBrands();
+ const item=goodsBrands.find(x=>x.id===id);if(!item)return;
+ if(!confirm("Delete the product brand / distributor \""+item.name+"\"? This cannot be undone."))return;
+ const {error}=await db.from("tts_goods_brands").delete().eq("id",id);
+ if(error){notify("Goods brand delete failed: "+error.message,true);return;}
+ notify("Goods brand deleted.");clearGoodsBrandForm();await loadGoodsBrands();
 }
 $("goodsBrandForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const id=$("goodsBrandId").value,name=$("goodsBrandName").value.trim();
-  if(!name)return;
-  const result=id
-    ?await db.from("tts_goods_brands").update({name}).eq("id",id)
-    :await db.from("tts_goods_brands").insert({name});
-  if(result.error){notify("Goods brand save failed: "+result.error.message,true);return;}
-  notify(id?"Goods brand updated.":"Goods brand added.");
-  clearGoodsBrandForm();await loadGoodsBrands();
+ e.preventDefault();const id=$("goodsBrandId").value,name=$("goodsBrandName").value.trim(),file=$("goodsBrandSymbol").files[0];if(!name)return;
+ const button=$("saveGoodsBrandBtn");button.disabled=true;button.textContent="Saving...";
+ try{const result=id?await db.from("tts_goods_brands").update({name}).eq("id",id):await db.from("tts_goods_brands").insert({name});
+  if(result.error)throw result.error;if(file)await saveBrandSymbol("goods-brand:"+name,file);
+  notify(file?"Product brand and symbol saved.":"Product brand saved.");clearGoodsBrandForm();await loadGoodsBrands();
+ }catch(error){notify("Product brand save failed: "+error.message,true);}
+ finally{button.disabled=false;button.textContent=$("goodsBrandId").value?"Update Product Brand / Distributor":"Save Product Brand / Distributor";}
 });
-$("clearGoodsBrandBtn").addEventListener("click",clearGoodsBrandForm);
-$("goodsBrandSearch").addEventListener("input",renderGoodsBrands);
-$("refreshGoodsBrands").addEventListener("click",loadGoodsBrands);
+$("clearGoodsBrandBtn").addEventListener("click",clearGoodsBrandForm);$("goodsBrandSearch").addEventListener("input",renderGoodsBrands);$("refreshGoodsBrands").addEventListener("click",loadGoodsBrands);
 
 async function loadCategories(){
 const {data,error}=await db.from("tts_categories").select("*").order("name");
@@ -1627,11 +1688,11 @@ async function loadSavedAppearanceList(){
   if(error)throw error;
   const rows=data||[];
   if(!rows.length){host.innerHTML="<p>No backgrounds or symbols have been saved yet.</p>";return;}
-  host.innerHTML='<div class="table-wrap"><table><thead><tr><th>Page / Brand</th><th>Background</th><th>Symbol / Logo</th><th>Action</th></tr></thead><tbody>'+rows.map(row=>{
-   const bg=row.background_url?'<a href="'+appearanceEscape(row.background_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.background_url)+'" alt="Saved background" style="width:110px;height:64px;object-fit:cover;border-radius:6px"></a>':'<small>Not set</small>';
-   const logo=row.logo_url?'<a href="'+appearanceEscape(row.logo_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.logo_url)+'" alt="Saved symbol or logo" style="width:64px;height:64px;object-fit:contain;border-radius:6px"></a>':'<small>Not set</small>';
-   return '<tr><td>'+appearanceEscape(appearanceTargetLabel(row.page_key))+'</td><td>'+bg+'</td><td>'+logo+'</td><td><button type="button" class="secondary" data-appearance-edit="'+appearanceEscape(row.page_key)+'">Edit</button></td></tr>';
-  }).join("")+'</tbody></table></div>';
+  host.innerHTML='<div class="appearance-card-grid">'+rows.map(row=>{
+    const bg=row.background_url?'<a href="'+appearanceEscape(row.background_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.background_url)+'" alt="Saved background"></a>':'<div class="appearance-image-empty">No background saved</div>';
+    const logo=row.logo_url?'<a href="'+appearanceEscape(row.logo_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.logo_url)+'" alt="Saved symbol or logo"></a>':'<div class="appearance-image-empty">No symbol saved</div>';
+    return '<article class="appearance-card"><div class="appearance-card-head">'+appearanceEscape(appearanceTargetLabel(row.page_key))+'</div><div class="appearance-card-body"><div class="appearance-card-images"><div class="appearance-image-slot">'+bg+'Background</div><div class="appearance-image-slot">'+logo+'Symbol / logo</div></div><div class="appearance-actions"><button type="button" class="secondary" data-appearance-edit="'+appearanceEscape(row.page_key)+'">Edit this item</button></div></div></article>';
+   }).join("")+'</div>';
   host.querySelectorAll("[data-appearance-edit]").forEach(button=>button.addEventListener("click",async()=>{
    appearanceGet("appearanceTarget").value=button.dataset.appearanceEdit;
    await loadAppearanceSettings();
@@ -1680,6 +1741,14 @@ async function uploadAppearanceImage(file){
  if(error)throw error;
  return appearanceDb.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
 }
+function previewAppearanceFile(inputId,hostId,label){
+ const file=appearanceGet(inputId).files[0],host=appearanceGet(hostId);
+ if(!file){loadAppearanceSettings();return;}
+ const url=URL.createObjectURL(file);
+ host.innerHTML='<img src="'+appearanceEscape(url)+'" alt="'+label+' preview">';
+}
+appearanceGet("appearanceBackground").addEventListener("change",()=>previewAppearanceFile("appearanceBackground","appearanceBackgroundPreview","Background"));
+appearanceGet("appearanceLogo").addEventListener("change",()=>previewAppearanceFile("appearanceLogo","appearanceLogoPreview","Brand symbol"));
 appearanceGet("refreshSavedAppearanceBtn").addEventListener("click",loadSavedAppearanceList);
 appearanceGet("appearanceTarget").addEventListener("change",loadAppearanceSettings);
 appearanceGet("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
