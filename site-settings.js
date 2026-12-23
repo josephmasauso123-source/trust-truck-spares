@@ -489,3 +489,37 @@
  if(!style){style=document.createElement("style");style.id="tts-product-brands-readable-text";document.head.appendChild(style);}
  style.textContent=css;
 })();
+
+
+/* Home page: soften the white reading panels so the selected hero photo remains visible. */
+(function(){
+ const css=`
+  body[data-page="home"] #home .hero-grid > div:first-child,
+  body[data-page="home"] #home #homepageAboutPanel{
+   background:rgba(255,255,255,.78)!important;
+   backdrop-filter:blur(2px);
+   -webkit-backdrop-filter:blur(2px);
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child :where(h1,h2,h3,p,span,div,strong,small),
+  body[data-page="home"] #home #homepageAboutPanel :where(h1,h2,h3,p,span,div,strong,small){
+   color:#102b66!important;
+   text-shadow:0 1px 1px rgba(255,255,255,.35)!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child .eyebrow,
+  body[data-page="home"] #home .hero-grid > div:first-child h1 span,
+  body[data-page="home"] #home #homepageAboutPanel .eyebrow,
+  body[data-page="home"] #home #homepageAboutPanel .stat small{
+   color:#bd202e!important;
+  }
+  @media(max-width:800px){
+   body[data-page="home"] #home .hero-grid > div:first-child,
+   body[data-page="home"] #home #homepageAboutPanel{
+    background:rgba(255,255,255,.82)!important;
+   }
+  }
+ `;
+ let style=document.getElementById("tts-home-panel-transparency");
+ if(!style){style=document.createElement("style");style.id="tts-home-panel-transparency";document.head.appendChild(style);}
+ style.textContent=css;
+})();
