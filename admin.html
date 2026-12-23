@@ -496,7 +496,7 @@ window.ttsAdminDb = db;
 window.ttsAdminGet = id => document.getElementById(id);
 window.ttsAdminEscapeHTML = escapeHTML;
 
-function describeAdminError(error) {
+function appearanceError(error) {
 const details = [];
 if (error?.message) details.push(error.message);
 for (const key of ["code","details","hint","status","statusCode"]) {
@@ -661,7 +661,7 @@ authenticationSucceeded = true;
 await enterDashboard();
 
 } catch(error) {
-const message = describeAdminError(error);
+const message = appearanceError(error);
 if (!$("dashboard").classList.contains("hidden")) {
 notify("Sign-in succeeded, but the administrator dashboard could not finish loading: " + message, true);
 } else if (authenticationSucceeded) {
@@ -735,7 +735,7 @@ await enterDashboard();
 
 } catch(error) {
 $("loginScreen").classList.remove("hidden");
-loginNotify("A saved session was found, but the administrator dashboard could not load: " + describeAdminError(error),true);
+loginNotify("A saved session was found, but the administrator dashboard could not load: " + appearanceError(error),true);
 }
 }
 
@@ -1070,7 +1070,7 @@ resetProductForm();
 await loadProducts();
 
 } catch(error) {
-const detail = describeAdminError(error);
+const detail = appearanceError(error);
 if (productRecordSaved) {
 notify("The product record was saved, but the next step failed (" + saveStage + "): " + detail + ". The product ID has been retained so you can retry without creating a duplicate.", true);
 } else {
@@ -1577,12 +1577,12 @@ $("statEnquiries").textContent = enquiryCount ?? enquiries.length;
 <script>
 async function loadPromotionSettings(){
  try{const {data,error}=await db.from("tts_promotion_settings").select("enabled").eq("id","main").maybeSingle();if(error)throw error;$("promotionsEnabled").checked=data?.enabled===true;$("promotionSwitchMessage").textContent="Promotion setting loaded.";}
- catch(error){$("promotionSwitchMessage").textContent="Could not load setting: "+describeAdminError(error);}
+ catch(error){$("promotionSwitchMessage").textContent="Could not load setting: "+appearanceError(error);}
 }
 $("savePromotionSwitch").addEventListener("click",async()=>{
  const button=$("savePromotionSwitch");button.disabled=true;
  try{const {error}=await db.from("tts_promotion_settings").upsert({id:"main",enabled:$("promotionsEnabled").checked,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;$("promotionSwitchMessage").textContent="Promotion setting saved. "+($("promotionsEnabled").checked?"Promotions are visible to customers.":"Promotions are hidden from customers; saved offers remain.");notify("Promotion setting saved.");}
- catch(error){$("promotionSwitchMessage").textContent="Could not save: "+describeAdminError(error);}
+ catch(error){$("promotionSwitchMessage").textContent="Could not save: "+appearanceError(error);}
  finally{button.disabled=false;}
 });
 async function loadProductPromotions(){
@@ -1592,15 +1592,25 @@ async function loadProductPromotions(){
  const rows=data||[];
  $("promotionsTable").innerHTML=rows.length?rows.map(row=>{const p=products.find(x=>x.id===row.product_id);const regular=p&&p.price!==null?"K"+Number(p.price).toFixed(2):"Price not set";const sale=p&&p.price!==null?"K"+(Number(p.price)*(1-Number(row.discount_percent)/100)).toFixed(2):"—";return '<tr><td>'+escapeHTML(p?.name||"Product no longer available")+'</td><td>'+regular+'</td><td>'+Number(row.discount_percent).toFixed(2)+'%</td><td>'+sale+'</td><td><button class="danger" type="button" onclick="removeProductPromotion(\''+escapeHTML(row.product_id)+'\')">Remove</button></td></tr>';}).join(""):'<tr><td colspan="5" class="empty">No product promotions have been added.</td></tr>';
  $("promotionsListMessage").textContent=rows.length+" saved promotion(s).";
- }catch(error){$("promotionsListMessage").textContent="Could not load promotions: "+describeAdminError(error);}
+ }catch(error){$("promotionsListMessage").textContent="Could not load promotions: "+appearanceError(error);}
 }
-async function removeProductPromotion(id){if(!confirm("Remove this product promotion?"))return;try{const {error}=await db.from("tts_product_promotions").delete().eq("product_id",id);if(error)throw error;await loadProductPromotions();}catch(error){$("promotionFormMessage").textContent="Could not remove promotion: "+describeAdminError(error);}}
+async function removeProductPromotion(id){if(!confirm("Remove this product promotion?"))return;try{const {error}=await db.from("tts_product_promotions").delete().eq("product_id",id);if(error)throw error;await loadProductPromotions();}catch(error){$("promotionFormMessage").textContent="Could not remove promotion: "+appearanceError(error);}}
 $("refreshPromotions").addEventListener("click",()=>loadProducts().then(loadProductPromotions));
-$("promotionForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("savePromotionBtn");button.disabled=true;try{const id=$("promotionProduct").value;const discount=Number($("promotionPercent").value);const product=products.find(p=>p.id===id);if(!product)throw new Error("Choose a product.");if(!Number.isFinite(discount)||discount<=0||discount>99.99)throw new Error("Discount must be above 0 and no more than 99.99%.");if(product.price===null||Number(product.price)<=0)throw new Error("Set a valid product price first.");const {error}=await db.from("tts_product_promotions").upsert({product_id:id,discount_percent:discount,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(error)throw error;$("promotionFormMessage").textContent="Promotion saved. Turn the master switch ON to display it."; $("promotionPercent").value="";await loadProductPromotions();}catch(error){$("promotionFormMessage").textContent="Could not save: "+describeAdminError(error);}finally{button.disabled=false;}});
+$("promotionForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("savePromotionBtn");button.disabled=true;try{const id=$("promotionProduct").value;const discount=Number($("promotionPercent").value);const product=products.find(p=>p.id===id);if(!product)throw new Error("Choose a product.");if(!Number.isFinite(discount)||discount<=0||discount>99.99)throw new Error("Discount must be above 0 and no more than 99.99%.");if(product.price===null||Number(product.price)<=0)throw new Error("Set a valid product price first.");const {error}=await db.from("tts_product_promotions").upsert({product_id:id,discount_percent:discount,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(error)throw error;$("promotionFormMessage").textContent="Promotion saved. Turn the master switch ON to display it."; $("promotionPercent").value="";await loadProductPromotions();}catch(error){$("promotionFormMessage").textContent="Could not save: "+appearanceError(error);}finally{button.disabled=false;}});
 </script>
 
 <script>
+/* This block is separate from the main admin script, so explicitly use its shared bridge. */
+const appearanceDb=window.ttsAdminDb;
+const appearanceGet=window.ttsAdminGet;
+const appearanceEscape=window.ttsAdminEscapeHTML;
+const appearanceError=error=>[error?.message,error?.code,error?.details,error?.hint].filter(Boolean).join(" | ")||String(error||"Unknown error");
 async function loadAppearanceSettings(){
+ const db=appearanceDb;
+ const $=appearanceGet;
+ const escapeHTML=appearanceEscape;
+ if(!db||!$){console.error("Appearance manager could not access the admin session.");return;}
+
  const target=$("appearanceTarget").value;
  try{
   const select=$("appearanceTarget");
@@ -1621,7 +1631,7 @@ async function loadAppearanceSettings(){
   $("appearanceBackgroundPreview").innerHTML=preview(data?.background_url);
   $("appearanceLogoPreview").innerHTML=preview(data?.logo_url);
   $("appearanceMessage").textContent="Saved appearance loaded for "+target+".";
- }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. Run the appearance SQL migration first. "+describeAdminError(error);}
+ }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. Run the appearance SQL migration first. "+appearanceError(error);}
 }
 $("appearanceTarget").addEventListener("change",loadAppearanceSettings);
 $("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
@@ -1640,14 +1650,14 @@ $("saveAppearanceBtn").addEventListener("click",async()=>{
   $("appearanceBackground").value="";$("appearanceLogo").value="";
   await loadAppearanceSettings();
   $("appearanceMessage").textContent="Saved successfully. This page will use its new background/logo on the public website.";
- }catch(error){$("appearanceMessage").textContent="Could not save images: "+describeAdminError(error);}
+ }catch(error){$("appearanceMessage").textContent="Could not save images: "+appearanceError(error);}
  finally{button.disabled=false;button.textContent="Save Background & Logo";}
 });
 $("clearAppearanceBtn").addEventListener("click",async()=>{
  const target=$("appearanceTarget").value;
  if(!confirm("Remove the saved background and logo for "+target+"?"))return;
  try{const {error}=await db.from("tts_site_appearance").delete().eq("page_key",target);if(error)throw error;await loadAppearanceSettings();$("appearanceMessage").textContent="Saved images removed for "+target+".";}
- catch(error){$("appearanceMessage").textContent="Could not remove images: "+describeAdminError(error);}
+ catch(error){$("appearanceMessage").textContent="Could not remove images: "+appearanceError(error);}
 });
 </body>
 </html>
