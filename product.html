@@ -14,6 +14,8 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:14px 0}.wrap{
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:15px}header img{width:58px;height:58px;object-fit:contain}header a{color:var(--dark);font-weight:700;text-decoration:none}
 main{padding:34px 0}.crumb{font-size:14px;color:var(--muted);margin-bottom:18px}.crumb a{color:var(--blue)}
 .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 28px #1227530b}
+/* Let the saved page background remain visible behind product details without sacrificing text contrast. */
+#status.panel{background:rgba(255,255,255,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:28px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
 .gallery button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:5px;cursor:zoom-in;min-width:0}
