@@ -19,7 +19,7 @@ main{padding:32px 0}.tools{display:flex;gap:10px;margin:0 0 20px;flex-wrap:wrap}
 footer{background:#0c1d42;color:#dce5fb;padding:24px 0;margin-top:35px;font-size:13px}
 </style></head><body>
 <header><div class="wrap"><a href="index.html"><img src="tts-logo.svg" alt="Trust Truck Spares"></a><a href="brands.html">← All Truck Models</a></div></header>
-<section class="hero"><div class="wrap"><div>TRUCK MANUFACTURER CATALOGUE</div><h1 id="brandTitle">Truck Model Parts</h1><p id="brandIntro">Browse available parts for this truck manufacturer.</p></div></section>
+<section class="hero"><div class="wrap"><div>TRUCK MANUFACTURER CATALOGUE</div><div id="truckModelLogo"></div><h1 id="brandTitle">Truck Model Parts</h1><p id="brandIntro">Browse available parts for this truck manufacturer.</p></div></section>
 <main class="wrap"><div class="tools"><input id="search" type="search" placeholder="Search this brand's products or part number..."></div><p id="status">Loading products...</p><div id="products" class="grid"></div></main>
 <footer><div class="wrap">Trust Truck Spares Limited · Plot 8486, Lumumba Road, Lusaka, Zambia · +260 97 861 6468 · trustspares@live.com</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,7 +30,9 @@ const brand=new URLSearchParams(location.search).get("brand")||"";
 const title=document.getElementById("brandTitle"),intro=document.getElementById("brandIntro"),status=document.getElementById("status"),grid=document.getElementById("products"),search=document.getElementById("search");
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 if(!brand){status.textContent="No truck model was selected. Please return to Truck Models.";return;}
-title.textContent=brand+" Truck Parts";intro.textContent="Browse products listed for "+brand+" and contact Trust Truck Spares for availability and pricing.";document.title=brand+" Truck Parts | Trust Truck Spares";
+title.textContent=brand+" Truck Parts";
+try{const {data:appearance}=await db.from("tts_site_appearance").select("logo_url").eq("page_key","truck-model:"+brand).maybeSingle();if(appearance?.logo_url)document.getElementById("truckModelLogo").innerHTML='<img src="'+safe(appearance.logo_url)+'" alt="'+safe(brand)+' logo" style="max-width:150px;max-height:100px;object-fit:contain">';}catch(e){console.warn("Truck model logo unavailable",e);}
+intro.textContent="Browse products listed for "+brand+" and contact Trust Truck Spares for availability and pricing.";document.title=brand+" Truck Parts | Trust Truck Spares";
 let rows=[];
 function render(){
 const q=search.value.trim().toLowerCase();

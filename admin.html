@@ -121,6 +121,7 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 <button data-page="categories">Categories</button>
 <button data-page="enquiries">Enquiries</button>
 <button data-page="siteContent">Homepage Content</button>
+<button data-page="appearance">Background &amp; Branding</button>
 <button data-page="promotions">Promotions</button>
 </nav>
 
@@ -379,6 +380,42 @@ Product is active
 </div>
 </section>
 
+<section id="appearancePage" class="hidden">
+<h2>Background &amp; Branding</h2>
+<p>Manage backgrounds and brand symbols across the public website. Upload JPG, PNG or WebP images (maximum 10 MB).</p>
+<div class="panel">
+<label for="appearanceTarget">Choose page or brand</label>
+<select id="appearanceTarget">
+<option value="home">Homepage</option>
+<option value="contact">Contact page</option>
+<option value="products">Products catalogue</option>
+<option value="goods-brands">Goods Product Brands directory</option>
+<option value="truck-models">Truck Models directory</option>
+<option value="product-detail">Individual product detail pages</option>
+<option value="about">About page</option>
+<option value="truck-model:Mercedes-Benz">Mercedes-Benz model page</option>
+<option value="truck-model:Volvo">Volvo model page</option>
+<option value="truck-model:Scania">Scania model page</option>
+<option value="truck-model:MAN">MAN model page</option>
+<option value="truck-model:DAF">DAF model page</option>
+<option value="truck-model:FAW">FAW model page</option>
+<option value="truck-model:Shacman">Shacman model page</option>
+<option value="truck-model:HOWO">HOWO model page</option>
+</select>
+<div class="grid2" style="margin-top:14px">
+<div><label for="appearanceBackground">Page background image</label><input id="appearanceBackground" type="file" accept="image/jpeg,image/png,image/webp"><div id="appearanceBackgroundPreview"></div></div>
+<div><label for="appearanceLogo">Brand symbol / logo (optional)</label><input id="appearanceLogo" type="file" accept="image/jpeg,image/png,image/webp"><div id="appearanceLogoPreview"></div></div>
+</div>
+<div class="form-actions">
+<button class="primary" type="button" id="saveAppearanceBtn">Save Background &amp; Logo</button>
+<button class="secondary" type="button" id="clearAppearanceBtn">Remove Images for This Selection</button>
+<button class="secondary" type="button" id="reloadAppearanceBtn">Reload</button>
+</div>
+<p id="appearanceMessage" role="status"></p>
+</div>
+<div class="panel"><h3>Image assignment guide</h3><p>Homepage: sunset truck lineup. Truck Models: truck lineup and each model's matching logo. Goods Product Brands: warehouse image and product-brand logos. Contact, Products, Product details and other pages can each have independent backgrounds.</p></div>
+</section>
+
 <section id="enquiriesPage" class="hidden">
 <h2>Customer Enquiries</h2>
 <div class="panel">
@@ -486,7 +523,7 @@ button.addEventListener("click",() => showPage(button.dataset.page));
 });
 
 function showPage(page) {
-["overview","products","brands","goodsBrands","categories","enquiries","siteContent","promotions"].forEach(name => {
+["overview","products","brands","goodsBrands","categories","enquiries","siteContent","appearance","promotions"].forEach(name => {
 $(name+"Page").classList.toggle("hidden",name!==page);
 });
 
@@ -500,6 +537,7 @@ if(page==="goodsBrands") loadGoodsBrands();
 if(page==="categories") loadCategories();
 if(page==="enquiries") loadEnquiries();
 if(page==="siteContent") { loadSiteContent(); loadSiteContactSettings(); }
+if(page==="appearance") loadAppearanceSettings();
 if(page==="promotions") { loadProducts().then(loadPromotionSettings).then(loadProductPromotions); }
 }
 </script>
@@ -1559,5 +1597,45 @@ async function removeProductPromotion(id){if(!confirm("Remove this product promo
 $("refreshPromotions").addEventListener("click",()=>loadProducts().then(loadProductPromotions));
 $("promotionForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("savePromotionBtn");button.disabled=true;try{const id=$("promotionProduct").value;const discount=Number($("promotionPercent").value);const product=products.find(p=>p.id===id);if(!product)throw new Error("Choose a product.");if(!Number.isFinite(discount)||discount<=0||discount>99.99)throw new Error("Discount must be above 0 and no more than 99.99%.");if(product.price===null||Number(product.price)<=0)throw new Error("Set a valid product price first.");const {error}=await db.from("tts_product_promotions").upsert({product_id:id,discount_percent:discount,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(error)throw error;$("promotionFormMessage").textContent="Promotion saved. Turn the master switch ON to display it."; $("promotionPercent").value="";await loadProductPromotions();}catch(error){$("promotionFormMessage").textContent="Could not save: "+describeAdminError(error);}finally{button.disabled=false;}});
 </script>
+
+async function loadAppearanceSettings(){
+ const target=$("appearanceTarget").value;
+ $("appearanceMessage").textContent="Loading saved images...";
+ $("appearanceBackgroundPreview").innerHTML="";$("appearanceLogoPreview").innerHTML="";
+ try{
+  const {data,error}=await db.from("tts_site_appearance").select("background_url,logo_url").eq("page_key",target).maybeSingle();
+  if(error)throw error;
+  const preview=(url)=>url?'<img src="'+escapeHTML(url)+'" alt="Current image" style="display:block;max-width:100%;max-height:150px;object-fit:contain;margin-top:8px;border:1px solid var(--border);border-radius:8px">':'<small>No image saved for this selection.</small>';
+  $("appearanceBackgroundPreview").innerHTML=preview(data?.background_url);
+  $("appearanceLogoPreview").innerHTML=preview(data?.logo_url);
+  $("appearanceMessage").textContent="Saved appearance loaded for "+target+".";
+ }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. Run the appearance SQL migration first. "+describeAdminError(error);}
+}
+$("appearanceTarget").addEventListener("change",loadAppearanceSettings);
+$("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
+$("saveAppearanceBtn").addEventListener("click",async()=>{
+ const button=$("saveAppearanceBtn");button.disabled=true;button.textContent="Uploading...";
+ try{
+  const target=$("appearanceTarget").value;
+  const current=await db.from("tts_site_appearance").select("background_url,logo_url").eq("page_key",target).maybeSingle();
+  if(current.error)throw current.error;
+  let background=current.data?.background_url||null,logo=current.data?.logo_url||null;
+  const bgFile=$("appearanceBackground").files[0],logoFile=$("appearanceLogo").files[0];
+  if(bgFile)background=await uploadProductImage(bgFile);
+  if(logoFile)logo=await uploadProductImage(logoFile);
+  const {error}=await db.from("tts_site_appearance").upsert({page_key:target,background_url:background,logo_url:logo,updated_at:new Date().toISOString()},{onConflict:"page_key"});
+  if(error)throw error;
+  $("appearanceBackground").value="";$("appearanceLogo").value="";
+  await loadAppearanceSettings();
+  $("appearanceMessage").textContent="Saved successfully. This page will use its new background/logo on the public website.";
+ }catch(error){$("appearanceMessage").textContent="Could not save images: "+describeAdminError(error);}
+ finally{button.disabled=false;button.textContent="Save Background & Logo";}
+});
+$("clearAppearanceBtn").addEventListener("click",async()=>{
+ const target=$("appearanceTarget").value;
+ if(!confirm("Remove the saved background and logo for "+target+"?"))return;
+ try{const {error}=await db.from("tts_site_appearance").delete().eq("page_key",target);if(error)throw error;await loadAppearanceSettings();$("appearanceMessage").textContent="Saved images removed for "+target+".";}
+ catch(error){$("appearanceMessage").textContent="Could not remove images: "+describeAdminError(error);}
+});
 </body>
 </html>
