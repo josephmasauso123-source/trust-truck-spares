@@ -129,23 +129,22 @@
  else applySavedPageBackground();
 })();
 
-/* Maximum-brightness lettering for copy that sits directly on page backgrounds.
-   Readable panels retain their dark text so the background never washes out content. */
+/* Maximum-brightness lettering for ALL copy over page backgrounds, including full sentences. */
 (function(){
  const css=`
- .tts-page-background :where(h1,h2,h3,h4,h5,p,span,small,label,a,li,strong,em){
+ .tts-page-background :where(h1,h2,h3,h4,h5,h6,p,span,small,label,a,li,strong,em,div,section,article,blockquote,td,th,figcaption,dt,dd,summary,time){
   color:#fff!important;
   text-shadow:0 2px 4px rgba(0,0,0,1),0 0 2px rgba(0,0,0,1),1px 1px 0 rgba(0,0,0,.95)!important;
   -webkit-text-stroke:.25px rgba(0,0,0,.9);
   paint-order:stroke fill;
  }
  .tts-page-background .tts-readable-panel,
- .tts-page-background .tts-readable-panel :where(h1,h2,h3,h4,h5,p,span,small,label,a,li,strong,em){
+ .tts-page-background .tts-readable-panel *{
   color:#172033!important;
   -webkit-text-stroke:0!important;
   text-shadow:none!important;
  }
- .tts-page-background .tts-readable-panel :where(h1,h2,h3,h4,h5,strong,label){color:#102b66!important}
+ .tts-page-background .tts-readable-panel :where(h1,h2,h3,h4,h5,h6,strong,label){color:#102b66!important}
  .tts-page-background .tts-readable-panel a{color:#174d9b!important}
  .tts-page-background .tts-readable-panel button,
  .tts-page-background .tts-readable-panel .btn{color:#fff!important;text-shadow:none!important}
