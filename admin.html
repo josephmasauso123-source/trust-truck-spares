@@ -1600,6 +1600,16 @@ $("promotionForm").addEventListener("submit",async event=>{event.preventDefault(
 
 async function loadAppearanceSettings(){
  const target=$("appearanceTarget").value;
+ try{
+  const select=$("appearanceTarget");
+  const existing=new Set(Array.from(select.options).map(o=>o.value));
+  const [truckRows,goodsRows]=await Promise.all([
+   db.from("tts_brands").select("name").order("name"),
+   db.from("tts_goods_brands").select("name").order("name")
+  ]);
+  if(!truckRows.error)(truckRows.data||[]).forEach(x=>{const key="truck-model:"+x.name;if(!existing.has(key)){select.add(new Option(x.name+" truck model page",key));existing.add(key);}});
+  if(!goodsRows.error)(goodsRows.data||[]).forEach(x=>{const key="goods-brand:"+x.name;if(!existing.has(key)){select.add(new Option(x.name+" product brand logo",key));existing.add(key);}});
+ }catch(e){console.warn("Could not load brand appearance targets",e);}
  $("appearanceMessage").textContent="Loading saved images...";
  $("appearanceBackgroundPreview").innerHTML="";$("appearanceLogoPreview").innerHTML="";
  try{
