@@ -16,12 +16,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Trust Truck Spares">
   <meta property="og:locale" content="en_ZM">
-  <meta property="og:title" content="Truck Brands | Trust Truck Spares Lusaka">
+  <meta property="og:title" content="Truck Models | Trust Truck Spares Lusaka">
   <meta property="og:description" content="Explore heavy-duty truck parts for Mercedes-Benz, Volvo, Scania, MAN, DAF, FAW, HOWO and Shacman at Trust Truck Spares.">
   <meta property="og:url" content="https://trustspares.com/brands.html">
 
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Truck Brands | Trust Truck Spares Lusaka">
+  <meta name="twitter:title" content="Truck Models | Trust Truck Spares Lusaka">
   <meta name="twitter:description" content="Explore heavy-duty truck parts for Mercedes-Benz, Volvo, Scania, MAN, DAF, FAW, HOWO and Shacman at Trust Truck Spares.">
   <style>
     :root {
@@ -246,7 +246,7 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
         <span><strong>TRUST TRUCK SPARES</strong><small>RELIABLE PARTS. TRUSTED PERFORMANCE.</small></span>
       </a>
       <nav class="links" id="navLinks">
-        <a href="index.html">Home</a><a href="brands.html?view=goods#goods-brands">Product Brands</a><a href="brands.html?view=truck#brands">Truck Brands</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
+        <a href="index.html">Home</a><a href="brands.html?view=goods#goods-brands">Product Brands</a><a href="brands.html?view=truck#brands">Truck Models</a><a href="products.html">Products</a><a href="contact.html">Contact</a>
       </nav>
       <a class="btn btn-red" href="https://wa.me/260978616468" target="_blank" rel="noopener">WhatsApp Us</a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -259,7 +259,7 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
         <div>
           <div class="eyebrow">Heavy-duty truck spare parts · Lusaka, Zambia</div>
           <h1>Keep your trucks moving with <span>parts you can trust.</span></h1>
-          <p>Quality spare parts for leading heavy-duty truck brands. Talk to our team about the parts you need, product availability and pricing.</p>
+          <p>Quality spare parts for leading heavy-duty truck models. Talk to our team about the parts you need, product availability and pricing.</p>
           <div class="hero-actions">
             <a class="btn btn-red" href="products.html">Explore Our Products</a>
             <a class="btn btn-outline" href="https://wa.me/260978616468" target="_blank" rel="noopener">Enquire on WhatsApp</a>
@@ -275,7 +275,7 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
           </div>
           <div class="stats">
             <div class="stat"><strong>12+</strong><small>Years operating</small></div>
-            <div class="stat"><strong>8</strong><small>Truck brands</small></div>
+            <div class="stat"><strong>8</strong><small>Truck models</small></div>
             <div class="stat"><strong>80+</strong><small>Catalogue target</small></div>
           </div>
         </div>
@@ -286,10 +286,10 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
       <div class="container">
         <div class="section-head">
           <div class="kicker">Truck manufacturers</div>
-          <h2 class="section-title">Truck Brands</h2>
+          <h2 class="section-title">Truck Models</h2>
           <p>Explore the truck manufacturers whose spare parts we support.</p>
         </div>
-        <div class="brand-grid" id="truckBrandGrid" aria-live="polite"><p id="truckBrandStatus">Loading truck brands...</p></div>
+        <div class="brand-grid" id="truckBrandGrid" aria-live="polite"><p id="truckBrandStatus">Loading truck models...</p></div>
       </div>
     </section>
 
@@ -327,7 +327,7 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
 
     <div class="catalogue-tools">
       <input id="catalogueSearch" type="search" placeholder="Search product or part number...">
-      <select id="catalogueBrand"><option value="">All truck brands</option></select>
+      <select id="catalogueBrand"><option value="">All truck models</option></select>
       <select id="catalogueCategory"><option value="">All categories</option></select>
     </div>
 
@@ -347,7 +347,7 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
           <p>We believe good part quality and competitive prices can extend part life, reduce truck maintenance costs and improve vehicle operating rates, helping our customers' businesses move forward.</p>
           <ul class="ticks">
             <li>More than 12 years of operating experience</li>
-            <li>Parts for eight major truck brands</li>
+            <li>Parts for eight major truck models</li>
             <li>Customer-focused service and product enquiries</li>
           </ul>
         </div>
@@ -517,15 +517,15 @@ body[data-page="brands"][data-brand-view="truck"] main > #goods-brands{display:n
       const rows=data||[];
       truckBrandGrid.innerHTML=rows.length
         ? rows.map(item=>`<a class="brand-card" href="truck-brand.html?brand=${encodeURIComponent(item.name)}"><strong>${safe(item.name)}</strong><span>PARTS &amp; COMPONENTS</span></a>`).join("")
-        : "<p>No truck brands have been added yet. Please contact the store.</p>";
+        : "<p>No truck models have been added yet. Please contact the store.</p>";
     } catch(error) {
-      console.error("Truck brands loading error:",error);
-      truckBrandGrid.innerHTML="<p>Truck brands are temporarily unavailable.</p>";
+      console.error("Truck models loading error:",error);
+      truckBrandGrid.innerHTML="<p>Truck models are temporarily unavailable.</p>";
     }
   }
 
 
-  // Truck brands are loaded from the admin-managed tts_brands catalogue.
+  // Truck models are loaded from the admin-managed tts_brands catalogue.
   await loadTruckBrands();
   await loadGoodsBrands();
 
