@@ -523,3 +523,58 @@
  if(!style){style=document.createElement("style");style.id="tts-home-panel-transparency";document.head.appendChild(style);}
  style.textContent=css;
 })();
+
+
+/* Home page final override: make every white reading surface translucent,
+   including the ABOUT panel, without fading its text, controls or logo. */
+(function(){
+ const css=`
+  body[data-page="home"] header{
+   background:rgba(255,255,255,.82)!important;
+   -webkit-backdrop-filter:blur(8px)!important;
+   backdrop-filter:blur(8px)!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child,
+  body[data-page="home"] #home #homepageAboutPanel,
+  body[data-page="home"] #home .hero-panel,
+  body[data-page="home"] #home .hero-grid > div{
+   background:rgba(255,255,255,.62)!important;
+   background-color:rgba(255,255,255,.62)!important;
+   -webkit-backdrop-filter:blur(2px)!important;
+   backdrop-filter:blur(2px)!important;
+   border-color:rgba(255,255,255,.58)!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child :where(h1,h2,h3,p,span,div,strong,small,.eyebrow),
+  body[data-page="home"] #home #homepageAboutPanel :where(h1,h2,h3,p,span,div,strong,small,.eyebrow){
+   opacity:1!important;
+   color:#102b66!important;
+   text-shadow:0 1px 1px rgba(255,255,255,.48)!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child :where(.eyebrow,h1 span),
+  body[data-page="home"] #home #homepageAboutPanel :where(.eyebrow,.stat small){
+   color:#bd202e!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child .btn,
+  body[data-page="home"] #home #homepageAboutPanel .btn{
+   opacity:1!important;
+  }
+  body[data-page="home"] .links.open{
+   background:rgba(255,255,255,.88)!important;
+   -webkit-backdrop-filter:blur(8px)!important;
+   backdrop-filter:blur(8px)!important;
+  }
+  @media(max-width:800px){
+   body[data-page="home"] #home .hero-grid > div:first-child,
+   body[data-page="home"] #home #homepageAboutPanel,
+   body[data-page="home"] #home .hero-panel,
+   body[data-page="home"] #home .hero-grid > div{
+    background:rgba(255,255,255,.68)!important;
+    background-color:rgba(255,255,255,.68)!important;
+   }
+  }
+ `;
+ let style=document.getElementById("tts-home-all-white-surfaces-transparent");
+ if(!style){style=document.createElement("style");style.id="tts-home-all-white-surfaces-transparent";document.head.appendChild(style);}
+ style.textContent=css;
+})();
