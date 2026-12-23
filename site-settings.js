@@ -61,11 +61,11 @@
    const row=data.find(x=>x.page_key===pageKey)||data[0];
    if(!row)return;
    if(row.background_url){
-    document.body.style.backgroundImage="linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.82)),url('"+row.background_url.replace(/'/g,"%27")+"')";
+    document.body.style.backgroundImage="linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.30)),url('"+row.background_url.replace(/'/g,"%27")+"')";
     document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";
     document.body.style.backgroundRepeat="no-repeat";
     const hero=document.querySelector(".hero");
-    if(hero&&["home","truck-models","contact","products","goods-brands"].includes(pageKey)){
+    if(hero){
      hero.style.backgroundImage="linear-gradient(90deg,rgba(8,25,52,.72),rgba(8,25,52,.28)),url('"+row.background_url.replace(/'/g,"%27")+"')";
      hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";
     }
