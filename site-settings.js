@@ -44,3 +44,39 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
 })();
+(function(){
+ const URL="https://unnngjgvortrldpdzfdk.supabase.co";
+ const KEY="sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2";
+ const slug=v=>String(v||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ async function applyAppearance(){
+  try{
+   const db=window.supabase.createClient(URL,KEY);
+   const path=location.pathname.split("/").pop()||"index.html";
+   const params=new URLSearchParams(location.search);
+   let pageKey=({ "index.html":"home","contact.html":"contact","products.html":params.get("goods")?"goods-brand:"+params.get("goods"):"products","product.html":"product-detail","about.html":"about","brands.html":params.get("view")==="goods"?"goods-brands":params.get("view")==="truck"?"truck-models":"truck-models","truck-brand.html":"truck-model:"+params.get("brand") })[path]||"home";
+   const keys=[pageKey];
+   if(path==="brands.html"&&params.get("view")==="goods")keys.push("goods-brands");
+   const {data,error}=await db.from("tts_site_appearance").select("page_key,background_url,logo_url").in("page_key",keys);
+   if(error||!data)return;
+   const row=data.find(x=>x.page_key===pageKey)||data[0];
+   if(!row)return;
+   if(row.background_url){
+    document.body.style.backgroundImage="linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.82)),url('"+row.background_url.replace(/'/g,"%27")+"')";
+    document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";
+    document.body.style.backgroundRepeat="no-repeat";
+    const hero=document.querySelector(".hero");
+    if(hero&&["home","truck-models","contact","products","goods-brands"].includes(pageKey)){
+     hero.style.backgroundImage="linear-gradient(90deg,rgba(8,25,52,.72),rgba(8,25,52,.28)),url('"+row.background_url.replace(/'/g,"%27")+"')";
+     hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";
+    }
+   }
+   if(row.logo_url){
+    const holder=document.createElement("div");holder.className="tts-managed-brand-logo";
+    holder.innerHTML='<img src="'+row.logo_url.replace(/"/g,"&quot;")+'" alt="Brand logo" style="max-width:150px;max-height:90px;object-fit:contain;display:block;margin:0 auto 12px">';
+    const hero=document.querySelector(".hero .wrap, .hero .container");
+    if(hero)hero.insertBefore(holder,hero.firstChild);
+   }
+  }catch(e){console.warn("Appearance settings could not be applied:",e);}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyAppearance,{once:true});else applyAppearance();
+})();
