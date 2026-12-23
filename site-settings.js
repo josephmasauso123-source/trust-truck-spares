@@ -64,7 +64,7 @@
     document.body.style.backgroundImage="linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.82)),url('"+row.background_url.replace(/'/g,"%27")+"')";
     document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed";
     document.body.style.backgroundRepeat="no-repeat";
-    const hero=document.querySelector("main .hero");
+    const hero=document.querySelector(".hero");
     if(hero&&["home","truck-models","contact","products","goods-brands"].includes(pageKey)){
      hero.style.backgroundImage="linear-gradient(90deg,rgba(8,25,52,.72),rgba(8,25,52,.28)),url('"+row.background_url.replace(/'/g,"%27")+"')";
      hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";
@@ -73,7 +73,7 @@
    if(row.logo_url){
     const holder=document.createElement("div");holder.className="tts-managed-brand-logo";
     holder.innerHTML='<img src="'+row.logo_url.replace(/"/g,"&quot;")+'" alt="Brand logo" style="max-width:150px;max-height:90px;object-fit:contain;display:block;margin:0 auto 12px">';
-    const hero=document.querySelector("main .hero .wrap, main .hero .container");
+    const hero=document.querySelector(".hero .wrap, .hero .container");
     if(hero)hero.insertBefore(holder,hero.firstChild);
    }
   }catch(e){console.warn("Appearance settings could not be applied:",e);}
