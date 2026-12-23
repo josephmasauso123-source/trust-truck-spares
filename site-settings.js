@@ -441,3 +441,51 @@
  if(!style){style=document.createElement("style");style.id="tts-persistent-button-home-contrast";document.head.appendChild(style);}
  style.textContent=css;
 })();
+
+
+/* Product Brands directory: add a soft white reading surface to headings and
+   explanatory text so they remain clear over the selected page background. */
+(function(){
+ const css=`
+  body[data-page="brands"] #goods-brands .section-head{
+   background:rgba(255,255,255,.90)!important;
+   border:1px solid rgba(220,227,237,.95)!important;
+   border-radius:16px!important;
+   padding:18px 20px!important;
+   box-shadow:0 7px 22px rgba(16,35,65,.10)!important;
+  }
+  body[data-page="brands"] #goods-brands .section-head .kicker{
+   color:#bd202e!important;
+   text-shadow:none!important;
+  }
+  body[data-page="brands"] #goods-brands .section-head .section-title{
+   color:#102b66!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="brands"] #goods-brands .section-head p,
+  body[data-page="brands"] #goods-brands #goodsBrandStatus{
+   color:#263447!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+   background:rgba(255,255,255,.72)!important;
+   border-radius:8px!important;
+   padding:5px 8px!important;
+  }
+  body[data-page="brands"] #goods-brands .brand-card{
+   background:rgba(255,255,255,.98)!important;
+   color:#102b66!important;
+  }
+  body[data-page="brands"] #goods-brands .brand-card strong{
+   color:#102b66!important;
+   text-shadow:none!important;
+  }
+  body[data-page="brands"] #goods-brands .brand-card span{
+   color:#bd202e!important;
+   text-shadow:none!important;
+  }
+ `;
+ let style=document.getElementById("tts-product-brands-readable-text");
+ if(!style){style=document.createElement("style");style.id="tts-product-brands-readable-text";document.head.appendChild(style);}
+ style.textContent=css;
+})();
