@@ -70,6 +70,11 @@
 /* Page-specific background loader: preload the final cache-busted image once,
    then apply it to one intended content region. Never paint the whole body. */
 (function(){
+ function revealHomeBackground(){
+  if((location.pathname.split("/").pop()||"index.html")==="index.html"){
+   document.documentElement.dataset.ttsHomeReady="true";
+  }
+ }
  async function applySavedPageBackground(){
   const path=location.pathname.split("/").pop()||"index.html";
   const q=new URLSearchParams(location.search);
@@ -94,6 +99,7 @@
    const record=(data||[]).find(x=>x.page_key===key)||(data||[]).find(x=>x.page_key==="goods-products");
    if(!record?.background_url){
     document.documentElement.dataset.ttsBackgroundStatus="not-added";
+    revealHomeBackground();
     return;
    }
    const version=record.updated_at||"1";
@@ -113,15 +119,18 @@
     target.style.setProperty("background-attachment","scroll","important");
     target.classList.add("tts-page-background");
     document.documentElement.dataset.ttsBackgroundStatus="added";
+    revealHomeBackground();
     console.info("TTS background loaded for "+key);
    };
    image.onerror=()=>{
     document.documentElement.dataset.ttsBackgroundStatus="image-error";
+    revealHomeBackground();
     console.error("TTS background failed to load for "+key);
    };
    image.src=url;
   }catch(error){
    document.documentElement.dataset.ttsBackgroundStatus="error";
+   revealHomeBackground();
    console.error("TTS background error:",error);
   }
  }
@@ -595,5 +604,40 @@
  `;
  let style=document.getElementById("tts-home-left-panel-transparency");
  if(!style){style=document.createElement("style");style.id="tts-home-left-panel-transparency";document.head.appendChild(style);}
+ style.textContent=css;
+})();
+
+/* Final homepage panel rule: both hero panels share one transparent glass treatment.
+   This single high-specificity rule replaces the older competing panel overrides. */
+(function(){
+ const css=`
+  body[data-page="home"] #home.tts-page-background .hero-grid > div:first-child,
+  body[data-page="home"] #home.tts-page-background #homepageAboutPanel,
+  body[data-page="home"] #home .hero-grid > div:first-child,
+  body[data-page="home"] #home #homepageAboutPanel{
+   background:rgba(255,255,255,.32)!important;
+   background-color:rgba(255,255,255,.32)!important;
+   background-image:none!important;
+   -webkit-backdrop-filter:blur(3px)!important;
+   backdrop-filter:blur(3px)!important;
+   border:1px solid rgba(255,255,255,.48)!important;
+   box-shadow:0 10px 30px rgba(0,0,0,.14)!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child :where(h1,h2,h3,p,span,div,strong,small),
+  body[data-page="home"] #home #homepageAboutPanel :where(h1,h2,h3,p,span,div,strong,small){
+   opacity:1!important;
+   color:#102b66!important;
+   text-shadow:0 1px 2px rgba(255,255,255,.55)!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child :where(.eyebrow,h1 span),
+  body[data-page="home"] #home #homepageAboutPanel :where(.eyebrow,.stat small){
+   color:#bd202e!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child .btn,
+  body[data-page="home"] #home #homepageAboutPanel .btn{opacity:1!important}
+ `;
+ let style=document.getElementById("tts-home-unified-glass-panels");
+ if(!style){style=document.createElement("style");style.id="tts-home-unified-glass-panels";document.head.appendChild(style);}
  style.textContent=css;
 })();
