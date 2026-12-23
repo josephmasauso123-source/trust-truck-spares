@@ -641,3 +641,100 @@
  if(!style){style=document.createElement("style");style.id="tts-home-unified-glass-panels";document.head.appendChild(style);}
  style.textContent=css;
 })();
+
+
+/* Brand background readability: translucent white glass panels keep the
+   uploaded truck/product-brand photographs visible while protecting text. */
+(function(){
+ const css=`
+  /* Individual truck manufacturer pages, e.g. Volvo and Scania. */
+  body .hero.tts-page-background > .wrap{
+   display:flow-root;
+   width:min(1120px,calc(100% - 32px));
+   max-width:100%;
+   padding:22px 24px!important;
+   margin-top:0;
+   margin-bottom:0;
+   background:rgba(255,255,255,.76)!important;
+   background-color:rgba(255,255,255,.76)!important;
+   border:1px solid rgba(255,255,255,.72)!important;
+   border-radius:20px!important;
+   box-shadow:0 10px 30px rgba(8,25,55,.16)!important;
+   -webkit-backdrop-filter:blur(3px)!important;
+   backdrop-filter:blur(3px)!important;
+  }
+  body .hero.tts-page-background > .wrap :where(div,h1,p){
+   color:#102b66!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  body .hero.tts-page-background > .wrap > div:first-child{
+   color:#bd202e!important;
+   font-weight:800!important;
+  }
+  body .hero.tts-page-background > .wrap #truckModelLogo{
+   background:rgba(255,255,255,.90)!important;
+  }
+
+  /* Individual product-brand catalogue pages. */
+  body #products.tts-page-background .container > .section-head,
+  body #products.tts-page-background .container > .catalogue-tools,
+  body #products.tts-page-background .container > #catalogueStatus,
+  body #products.tts-page-background .container > #status{
+   background:rgba(255,255,255,.76)!important;
+   background-color:rgba(255,255,255,.76)!important;
+   border:1px solid rgba(255,255,255,.72)!important;
+   border-radius:16px!important;
+   padding:18px 20px!important;
+   box-shadow:0 8px 24px rgba(8,25,55,.12)!important;
+   -webkit-backdrop-filter:blur(3px)!important;
+   backdrop-filter:blur(3px)!important;
+  }
+  body #products.tts-page-background .container > .section-head :where(h1,h2,h3,p,span,div),
+  body #products.tts-page-background .container > #catalogueStatus,
+  body #products.tts-page-background .container > #status{
+   color:#102b66!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  body #products.tts-page-background .container > .section-head .kicker{
+   color:#bd202e!important;
+  }
+  body #products.tts-page-background .category{
+   background:rgba(255,255,255,.96)!important;
+   border:1px solid rgba(255,255,255,.85)!important;
+  }
+
+  /* Brand directory headings and brand tiles stay readable over either
+     selected directory background without hiding the photograph. */
+  body[data-page="brands"] #brands .section-head,
+  body[data-page="brands"] #goods-brands .section-head{
+   background:rgba(255,255,255,.76)!important;
+   border:1px solid rgba(255,255,255,.72)!important;
+   border-radius:16px!important;
+   padding:18px 20px!important;
+   box-shadow:0 8px 24px rgba(8,25,55,.12)!important;
+   -webkit-backdrop-filter:blur(3px)!important;
+   backdrop-filter:blur(3px)!important;
+  }
+  body[data-page="brands"] #brands .brand-card,
+  body[data-page="brands"] #goods-brands .brand-card{
+   background:rgba(255,255,255,.88)!important;
+   -webkit-backdrop-filter:blur(2px)!important;
+   backdrop-filter:blur(2px)!important;
+  }
+  @media(max-width:600px){
+   body .hero.tts-page-background > .wrap{
+    width:calc(100% - 28px);
+    padding:18px!important;
+   }
+   body #products.tts-page-background .container > .section-head,
+   body #products.tts-page-background .container > .catalogue-tools{
+    padding:15px!important;
+   }
+  }
+ `;
+ let style=document.getElementById("tts-transparent-brand-reading-panels");
+ if(!style){style=document.createElement("style");style.id="tts-transparent-brand-reading-panels";document.head.appendChild(style);}
+ style.textContent=css;
+})(); 
