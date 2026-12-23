@@ -156,3 +156,53 @@
   document.head.appendChild(style);
  }
 })();
+
+/* Preserve logos, uploaded brand symbols and interface icons while keeping background copy readable. */
+(function(){
+ const css=`
+ .tts-page-background :where(img,picture,svg,svg *,i,[class*="icon"],[class*="symbol"]){
+  filter:none!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  -webkit-text-stroke:0!important;
+  paint-order:normal!important;
+  mix-blend-mode:normal!important;
+ }
+ .tts-page-background :where(.brand-card,.brand-card *){
+  color:inherit!important;
+  text-shadow:none!important;
+  -webkit-text-stroke:0!important;
+  paint-order:normal!important;
+ }
+ .tts-page-background .brand-card{
+  background:#fff!important;
+  border:1px solid #dce3ed!important;
+  box-shadow:0 7px 22px rgba(18,39,83,.10)!important;
+ }
+ .tts-page-background .brand-card strong{color:#102b66!important}
+ .tts-page-background .brand-card span{color:#9c2630!important}
+ .tts-page-background .brand-card img{
+  display:block!important;
+  width:100%!important;
+  max-width:150px!important;
+  height:82px!important;
+  object-fit:contain!important;
+  background:#fff!important;
+  border-radius:8px!important;
+ }
+ .tts-page-background .brand img,
+ .tts-page-background .hero-mark img,
+ .tts-page-background .about-logo img{
+  filter:none!important;
+  opacity:1!important;
+  mix-blend-mode:normal!important;
+  object-fit:contain!important;
+ }
+ `;
+ if(!document.getElementById("tts-symbol-preservation-style")){
+  const style=document.createElement("style");
+  style.id="tts-symbol-preservation-style";
+  style.textContent=css;
+  document.head.appendChild(style);
+ }
+})();
