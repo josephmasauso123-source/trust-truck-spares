@@ -93,7 +93,7 @@ Deno.serve(async (request: Request) => {
       htmlContent: html,
       textContent: textBody
     };
-    if (customerEmail && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)) {
+    if (customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       adminMessage.replyTo = { email: customerEmail };
     }
 
@@ -107,7 +107,7 @@ Deno.serve(async (request: Request) => {
 
     let customerConfirmationSent = false;
     let customerConfirmationId: string | null = null;
-    if (customerEmail && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)) {
+    if (customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       const confirmationHtml = `
         <h2>Thank you for contacting Trust Truck Spares</h2>
         <p>Hello ${escapeHtml(customerName)},</p>
@@ -129,7 +129,7 @@ Deno.serve(async (request: Request) => {
           "Product: " + productName,
           "Message: " + (message || "No additional message"),
           "Trust Truck Spares Limited"
-        ].join("\\n")
+        ].join("\n")
       });
       if (confirmationResponse.ok) {
         customerConfirmationSent = true;
