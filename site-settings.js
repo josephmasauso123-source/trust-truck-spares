@@ -44,68 +44,62 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
 })();
-/* Reliable page background application with a visible load status. */
+/* Page-specific background loader: preload the final cache-busted image once,
+   then apply it to one intended content region. Never paint the whole body. */
 (function(){
  async function applySavedPageBackground(){
   const path=location.pathname.split("/").pop()||"index.html";
   const q=new URLSearchParams(location.search);
-  let key="home";
-  if(path==="contact.html")key="contact";
-  else if(path==="products.html")key=q.get("goods")?"goods-brand:"+q.get("goods"):"goods-products";
-  else if(path==="product.html")key="product-detail";
-  else if(path==="about.html")key="about";
-  else if(path==="brands.html")key=q.get("view")==="goods"?"goods-brands":"truck-models";
-  else if(path==="truck-brand.html")key="truck-model:"+q.get("brand");
+  let key="home",targetSelector=".hero",mode="hero";
+  if(path==="contact.html"){key="contact";}
+  else if(path==="products.html"){key=q.get("goods")?"goods-brand:"+q.get("goods"):"goods-products";}
+  else if(path==="product.html"){key="product-detail";}
+  else if(path==="about.html"){key="about";}
+  else if(path==="brands.html"){
+   if(q.get("view")==="goods"||location.hash.toLowerCase()==="#goods-brands"){
+    key="goods-brands";targetSelector="#goods-brands";mode="section";
+   }else{
+    key="truck-models";targetSelector="#brands";mode="section";
+   }
+  }else if(path==="truck-brand.html"){key="truck-model:"+q.get("brand");}
   try{
-   const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2");
-   const fallbackKey=path==="products.html"&&q.get("goods")?"goods-products":null;
-   const keys=fallbackKey?[key,fallbackKey]:[key];
-   const result=await client.from("tts_site_appearance").select("page_key,background_url,logo_url,updated_at").in("page_key",keys);
-   if(result.error)throw result.error;
-   if(result.error)throw result.error;
-   const record=(result.data||[]).find(x=>x.page_key===key)||(result.data||[]).find(x=>x.page_key===fallbackKey);
-   if(!record||!record.background_url){
+   const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0v30m2");
+   const keys=path==="products.html"&&q.get("goods")?[key,"goods-products"]:[key];
+   const {data,error}=await client.from("tts_site_appearance")
+    .select("page_key,background_url,updated_at").in("page_key",keys);
+   if(error)throw error;
+   const record=(data||[]).find(x=>x.page_key===key)||(data||[]).find(x=>x.page_key==="goods-products");
+   if(!record?.background_url){
     document.documentElement.dataset.ttsBackgroundStatus="not-added";
-    console.info("TTS background NOT ADDED for "+key);
     return;
    }
-   const img=new Image();
-   img.onload=function(){
-    const url=record.background_url+(record.background_url.indexOf("?")>=0?"&":"?")+"v="+encodeURIComponent(record.updated_at||Date.now());
-    const hero=document.querySelector(".hero");
-    if(hero){
-     hero.style.setProperty("background-image","linear-gradient(90deg,rgba(8,25,52,.35),rgba(8,25,52,.10)),url("+JSON.stringify(url)+")","important");
-     hero.style.setProperty("background-size","cover","important");
-     hero.style.setProperty("background-position","center","important");
-     hero.style.setProperty("background-repeat","no-repeat","important");
-     hero.style.setProperty("min-height","320px","important");
-    }
-    document.body.style.setProperty("background-image","url("+JSON.stringify(url)+")","important");
-    document.body.style.setProperty("background-size","cover","important");
-    document.body.style.setProperty("background-position","center","important");
-    document.body.style.setProperty("background-attachment","fixed","important");
+   const version=record.updated_at||"1";
+   const url=record.background_url+(record.background_url.includes("?")?"&":"?")+"v="+encodeURIComponent(version);
+   const image=new Image();
+   image.decoding="async";
+   image.onload=()=>{
+    const target=document.querySelector(targetSelector)||document.querySelector("main")||document.body;
+    if(!target)return;
+    const overlay=mode==="hero"
+      ?"linear-gradient(112deg,rgba(8,25,55,.84),rgba(16,43,102,.48)),"
+      :"linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.92)),";
+    target.style.setProperty("background-image",overlay+"url("+JSON.stringify(url)+")","important");
+    target.style.setProperty("background-size","cover","important");
+    target.style.setProperty("background-position","center center","important");
+    target.style.setProperty("background-repeat","no-repeat","important");
+    target.style.setProperty("background-attachment","scroll","important");
+    target.classList.add("tts-page-background");
     document.documentElement.dataset.ttsBackgroundStatus="added";
-    console.info("TTS background ADDED and loaded for "+key);
+    console.info("TTS background loaded for "+key);
    };
-   img.onerror=function(){
+   image.onerror=()=>{
     document.documentElement.dataset.ttsBackgroundStatus="image-error";
-    console.error("TTS background URL saved but image could not load for "+key,record.background_url);
+    console.error("TTS background failed to load for "+key);
    };
-   img.src=record.background_url;
-   if(record.logo_url){
-    const hero=document.querySelector(".hero .container, .hero .wrap, .hero");
-    if(hero&&!hero.querySelector(".tts-managed-brand-logo")){
-     const logo=document.createElement("img");
-     logo.className="tts-managed-brand-logo";
-     logo.src=record.logo_url;
-     logo.alt=key+" logo";
-     logo.style.cssText="display:block;max-width:150px;max-height:90px;object-fit:contain;margin:0 auto 12px";
-     hero.insertBefore(logo,hero.firstChild);
-    }
-   }
+   image.src=url;
   }catch(error){
    document.documentElement.dataset.ttsBackgroundStatus="error";
-   console.error("TTS background ERROR:",error);
+   console.error("TTS background error:",error);
   }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applySavedPageBackground,{once:true});
