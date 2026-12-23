@@ -389,6 +389,7 @@ Product is active
 <option value="home">Homepage</option>
 <option value="contact">Contact page</option>
 <option value="products">Products catalogue</option>
+<option value="goods-products">Goods Products catalogue (general)</option>
 <option value="goods-brands">Goods Product Brands directory</option>
 <option value="truck-models">Truck Models directory</option>
 <option value="product-detail">Individual product detail pages</option>
@@ -1598,6 +1599,7 @@ $("refreshPromotions").addEventListener("click",()=>loadProducts().then(loadProd
 $("promotionForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("savePromotionBtn");button.disabled=true;try{const id=$("promotionProduct").value;const discount=Number($("promotionPercent").value);const product=products.find(p=>p.id===id);if(!product)throw new Error("Choose a product.");if(!Number.isFinite(discount)||discount<=0||discount>99.99)throw new Error("Discount must be above 0 and no more than 99.99%.");if(product.price===null||Number(product.price)<=0)throw new Error("Set a valid product price first.");const {error}=await db.from("tts_product_promotions").upsert({product_id:id,discount_percent:discount,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(error)throw error;$("promotionFormMessage").textContent="Promotion saved. Turn the master switch ON to display it."; $("promotionPercent").value="";await loadProductPromotions();}catch(error){$("promotionFormMessage").textContent="Could not save: "+describeAdminError(error);}finally{button.disabled=false;}});
 </script>
 
+<script>
 async function loadAppearanceSettings(){
  const target=$("appearanceTarget").value;
  try{
