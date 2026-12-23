@@ -414,6 +414,12 @@ Product is active
 </div>
 <p id="appearanceMessage" role="status"></p>
 </div>
+<div class="panel">
+<h3>Saved backgrounds &amp; symbols</h3>
+<p>All saved page backgrounds and brand symbols appear here. Select Edit to load an item into the editor above.</p>
+<div class="form-actions"><button class="secondary" type="button" id="refreshSavedAppearanceBtn">Refresh saved backgrounds</button></div>
+<div id="savedAppearanceList" aria-live="polite"><p>Loading saved backgrounds...</p></div>
+</div>
 <div class="panel"><h3>Image assignment guide</h3><p>Homepage: sunset truck lineup. Truck Models: truck lineup and each model's matching logo. Goods Product Brands: warehouse image and product-brand logos. Contact, Products, Product details and other pages can each have independent backgrounds.</p></div>
 </section>
 
@@ -1605,6 +1611,35 @@ const appearanceDb=window.ttsAdminDb;
 const appearanceGet=window.ttsAdminGet;
 const appearanceEscape=window.ttsAdminEscapeHTML;
 const appearanceError=error=>[error?.message,error?.code,error?.details,error?.hint].filter(Boolean).join(" | ")||String(error||"Unknown error");
+function appearanceTargetLabel(key){
+ const fixed={"home":"Homepage","contact":"Contact page","products":"Products catalogue","goods-products":"Goods Products catalogue","goods-brands":"Goods Product Brands directory","truck-models":"Truck Models directory","product-detail":"Product detail pages","about":"About page"};
+ if(fixed[key])return fixed[key];
+ if(key.startsWith("truck-model:"))return key.slice(12)+" truck model";
+ if(key.startsWith("goods-brand:"))return key.slice(12)+" product brand";
+ return key;
+}
+async function loadSavedAppearanceList(){
+ const host=appearanceGet("savedAppearanceList");
+ if(!host||!appearanceDb)return;
+ host.innerHTML="<p>Loading saved backgrounds...</p>";
+ try{
+  const {data,error}=await appearanceDb.from("tts_site_appearance").select("page_key,background_url,logo_url,updated_at").or("background_url.not.is.null,logo_url.not.is.null").order("page_key");
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){host.innerHTML="<p>No backgrounds or symbols have been saved yet.</p>";return;}
+  host.innerHTML='<div class="table-wrap"><table><thead><tr><th>Page / Brand</th><th>Background</th><th>Symbol / Logo</th><th>Action</th></tr></thead><tbody>'+rows.map(row=>{
+   const bg=row.background_url?'<a href="'+appearanceEscape(row.background_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.background_url)+'" alt="Saved background" style="width:110px;height:64px;object-fit:cover;border-radius:6px"></a>':'<small>Not set</small>';
+   const logo=row.logo_url?'<a href="'+appearanceEscape(row.logo_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.logo_url)+'" alt="Saved symbol or logo" style="width:64px;height:64px;object-fit:contain;border-radius:6px"></a>':'<small>Not set</small>';
+   return '<tr><td>'+appearanceEscape(appearanceTargetLabel(row.page_key))+'</td><td>'+bg+'</td><td>'+logo+'</td><td><button type="button" class="secondary" data-appearance-edit="'+appearanceEscape(row.page_key)+'">Edit</button></td></tr>';
+  }).join("")+'</tbody></table></div>';
+  host.querySelectorAll("[data-appearance-edit]").forEach(button=>button.addEventListener("click",async()=>{
+   appearanceGet("appearanceTarget").value=button.dataset.appearanceEdit;
+   await loadAppearanceSettings();
+   appearanceGet("appearanceTarget").scrollIntoView({behavior:"smooth",block:"center"});
+   appearanceGet("appearanceMessage").textContent="Editing saved settings for "+appearanceTargetLabel(button.dataset.appearanceEdit)+". Choose replacement images or save without selecting files to keep the existing images.";
+  }));
+ }catch(error){host.innerHTML="<p>Could not load saved backgrounds: "+appearanceEscape(appearanceError(error))+"</p>";}
+}
 async function loadAppearanceSettings(){
  const db=appearanceDb;
  const $=appearanceGet;
@@ -1631,7 +1666,8 @@ async function loadAppearanceSettings(){
   $("appearanceBackgroundPreview").innerHTML=preview(data?.background_url);
   $("appearanceLogoPreview").innerHTML=preview(data?.logo_url);
   $("appearanceMessage").textContent="Saved appearance loaded for "+target+".";
- }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. Run the appearance SQL migration first. "+appearanceError(error);}
+  await loadSavedAppearanceList();
+ }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. "+appearanceError(error);}
 }
 
 async function uploadAppearanceImage(file){
@@ -1644,6 +1680,7 @@ async function uploadAppearanceImage(file){
  if(error)throw error;
  return appearanceDb.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
 }
+appearanceGet("refreshSavedAppearanceBtn").addEventListener("click",loadSavedAppearanceList);
 appearanceGet("appearanceTarget").addEventListener("change",loadAppearanceSettings);
 appearanceGet("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
 appearanceGet("saveAppearanceBtn").addEventListener("click",async()=>{
