@@ -206,3 +206,68 @@
   document.head.appendChild(style);
  }
 })();
+
+/* Trust Truck Spares brand typography: use logo red and blue for all website copy. */
+(function(){
+ const css=`
+  :root{
+   --tts-brand-blue:#102b66;
+   --tts-brand-red:#bd202e;
+   --tts-brand-blue-soft:#24477f;
+  }
+  body,body :where(h1,h2,h3,h4,h5,h6,p,span,small,label,li,strong,em,dt,dd,figcaption,summary,time,th,td,legend){
+   color:var(--tts-brand-blue);
+  }
+  body :where(a,.link,.text-link){color:var(--tts-brand-red)!important}
+  body :where(h1,h2,h3,h4,h5,h6){color:var(--tts-brand-blue)!important}
+  body :where(.eyebrow,.kicker,.badge,.tag,.category-label,.price,.highlight,.accent){
+   color:var(--tts-brand-red)!important;
+  }
+  body :where(button,.btn,[type=button],[type=submit],[type=reset]){
+   background:#fff!important;
+   color:var(--tts-brand-blue)!important;
+   border:1px solid var(--tts-brand-blue)!important;
+   text-shadow:none!important;
+  }
+  body :where(button:hover,.btn:hover,[type=button]:hover,[type=submit]:hover){
+   background:var(--tts-brand-blue)!important;
+   color:#fff!important;
+  }
+  body :where(input,select,textarea){color:var(--tts-brand-blue)!important}
+  body :where(input::placeholder,textarea::placeholder){color:#49638c!important;opacity:1}
+  body :where(nav a[aria-current=page],.active,.is-active,.selected){
+   color:var(--tts-brand-red)!important;
+  }
+  .tts-page-background :where(h1,h2,h3,h4,h5,h6,p,span,small,label,a,li,strong,em,div,section,article,blockquote,td,th,figcaption,dt,dd,summary,time){
+   color:var(--tts-brand-blue)!important;
+   -webkit-text-stroke:0!important;
+   text-shadow:none!important;
+  }
+  .tts-page-background :where(a,.link,.text-link,.eyebrow,.kicker,.badge,.tag,.category-label,.price,.highlight,.accent){
+   color:var(--tts-brand-red)!important;
+  }
+  .tts-page-background .tts-readable-panel,
+  .tts-page-background .tts-readable-panel *{
+   color:var(--tts-brand-blue)!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  .tts-page-background .tts-readable-panel :where(a,.link,.text-link,.eyebrow,.kicker,.badge,.tag,.category-label,.price,.highlight,.accent){
+   color:var(--tts-brand-red)!important;
+  }
+  .tts-page-background .brand-card strong{color:var(--tts-brand-blue)!important}
+  .tts-page-background .brand-card span{color:var(--tts-brand-red)!important}
+  .tts-page-background :where(img,picture,svg,svg *,i,[class*=icon],[class*=symbol]){
+   color:initial!important;
+   filter:none!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+ `;
+ if(!document.getElementById("tts-brand-red-blue-typography")){
+  const style=document.createElement("style");
+  style.id="tts-brand-red-blue-typography";
+  style.textContent=css;
+  document.head.appendChild(style);
+ }
+})();
