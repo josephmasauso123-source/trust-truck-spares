@@ -1647,6 +1647,7 @@ async function uploadAppearanceImage(file){
 $("appearanceTarget").addEventListener("change",loadAppearanceSettings);
 $("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
 $("saveAppearanceBtn").addEventListener("click",async()=>{
+ const db=appearanceDb;const $=appearanceGet;
  const button=$("saveAppearanceBtn");button.disabled=true;button.textContent="Uploading...";
  try{
   const target=$("appearanceTarget").value;
@@ -1665,6 +1666,7 @@ $("saveAppearanceBtn").addEventListener("click",async()=>{
  finally{button.disabled=false;button.textContent="Save Background & Logo";}
 });
 $("clearAppearanceBtn").addEventListener("click",async()=>{
+ const db=appearanceDb;const $=appearanceGet;
  const target=$("appearanceTarget").value;
  if(!confirm("Remove the saved background and logo for "+target+"?"))return;
  try{const {error}=await db.from("tts_site_appearance").delete().eq("page_key",target);if(error)throw error;await loadAppearanceSettings();$("appearanceMessage").textContent="Saved images removed for "+target+".";}
