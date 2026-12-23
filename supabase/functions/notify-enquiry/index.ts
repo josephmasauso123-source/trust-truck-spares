@@ -141,7 +141,7 @@ Deno.serve(async (request: Request) => {
 
     return new Response(JSON.stringify({
       success: true,
-      admin_email_id: result.id ?? null,
+      admin_email_id: result.messageId ?? null,
       customer_confirmation_sent: customerConfirmationSent,
       customer_confirmation_id: customerConfirmationId
     }), {
