@@ -51,9 +51,9 @@
   const path=location.pathname.split("/").pop()||"index.html";
   const q=new URLSearchParams(location.search);
   let key="home",targetSelector=".hero",mode="hero";
-  if(path==="contact.html"){key="contact";}
+  if(path==="contact.html"){key="contact";targetSelector="#contact";mode="section";}
   else if(path==="products.html"){key=q.get("goods")?"goods-brand:"+q.get("goods"):"goods-products";}
-  else if(path==="product.html"){key="product-detail";}
+  else if(path==="product.html"){key="product-detail";targetSelector="main";mode="section";}
   else if(path==="about.html"){key="about";}
   else if(path==="brands.html"){
    if(q.get("view")==="goods"||location.hash.toLowerCase()==="#goods-brands"){
