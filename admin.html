@@ -1610,7 +1610,7 @@ $("promotionForm").addEventListener("submit",async event=>{event.preventDefault(
 const appearanceDb=window.ttsAdminDb;
 const appearanceGet=window.ttsAdminGet;
 const appearanceEscape=window.ttsAdminEscapeHTML;
-const appearanceError=error=>[error?.message,error?.code,error?.details,error?.hint].filter(Boolean).join(" | ")||String(error||"Unknown error");
+const formatAppearanceError=error=>[error?.message,error?.code,error?.details,error?.hint].filter(Boolean).join(" | ")||String(error||"Unknown error");
 function appearanceTargetLabel(key){
  const fixed={"home":"Homepage","contact":"Contact page","products":"Products catalogue","goods-products":"Goods Products catalogue","goods-brands":"Goods Product Brands directory","truck-models":"Truck Models directory","product-detail":"Product detail pages","about":"About page"};
  if(fixed[key])return fixed[key];
@@ -1638,7 +1638,7 @@ async function loadSavedAppearanceList(){
    appearanceGet("appearanceTarget").scrollIntoView({behavior:"smooth",block:"center"});
    appearanceGet("appearanceMessage").textContent="Editing saved settings for "+appearanceTargetLabel(button.dataset.appearanceEdit)+". Choose replacement images or save without selecting files to keep the existing images.";
   }));
- }catch(error){host.innerHTML="<p>Could not load saved backgrounds: "+appearanceEscape(appearanceError(error))+"</p>";}
+ }catch(error){host.innerHTML="<p>Could not load saved backgrounds: "+appearanceEscape(formatAppearanceError(error))+"</p>";}
 }
 async function loadAppearanceSettings(){
  const db=appearanceDb;
@@ -1667,7 +1667,7 @@ async function loadAppearanceSettings(){
   $("appearanceLogoPreview").innerHTML=preview(data?.logo_url);
   $("appearanceMessage").textContent="Saved appearance loaded for "+target+".";
   await loadSavedAppearanceList();
- }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. "+appearanceError(error);}
+ }catch(error){$("appearanceMessage").textContent="Could not load appearance settings. "+formatAppearanceError(error);}
 }
 
 async function uploadAppearanceImage(file){
@@ -1702,7 +1702,7 @@ appearanceGet("saveAppearanceBtn").addEventListener("click",async()=>{
   $("appearanceBackground").value="";$("appearanceLogo").value="";
   await loadAppearanceSettings();
   $("appearanceMessage").textContent=(background||logo)?"SUCCESS: Image uploaded and verified for "+target+". Refresh the matching public page.":"NOT ADDED: No image was selected.";
- }catch(error){$("appearanceMessage").textContent="NOT ADDED: "+appearanceError(error);}
+ }catch(error){$("appearanceMessage").textContent="NOT ADDED: "+formatAppearanceError(error);}
  finally{button.disabled=false;button.textContent="Save Background & Logo";}
 });
 appearanceGet("clearAppearanceBtn").addEventListener("click",async()=>{
@@ -1710,7 +1710,7 @@ appearanceGet("clearAppearanceBtn").addEventListener("click",async()=>{
  const target=$("appearanceTarget").value;
  if(!confirm("Remove the saved background and logo for "+target+"?"))return;
  try{const {error}=await db.from("tts_site_appearance").delete().eq("page_key",target);if(error)throw error;await loadAppearanceSettings();$("appearanceMessage").textContent="Saved images removed for "+target+".";}
- catch(error){$("appearanceMessage").textContent="Could not remove images: "+appearanceError(error);}
+ catch(error){$("appearanceMessage").textContent="Could not remove images: "+formatAppearanceError(error);}
 });
 </script>
 </body>
