@@ -63,7 +63,7 @@
    }
   }else if(path==="truck-brand.html"){key="truck-model:"+q.get("brand");}
   try{
-   const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0v30m2");
+   const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2");
    const keys=path==="products.html"&&q.get("goods")?[key,"goods-products"]:[key];
    const {data,error}=await client.from("tts_site_appearance")
     .select("page_key,background_url,updated_at").in("page_key",keys);
@@ -81,8 +81,8 @@
     const target=document.querySelector(targetSelector)||document.querySelector("main")||document.body;
     if(!target)return;
     const overlay=mode==="hero"
-      ?"linear-gradient(112deg,rgba(8,25,55,.84),rgba(16,43,102,.48)),"
-      :"linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.92)),";
+      ?"linear-gradient(112deg,rgba(8,25,55,.68),rgba(16,43,102,.32)),"
+      :"linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.52)),";
     target.style.setProperty("background-image",overlay+"url("+JSON.stringify(url)+")","important");
     target.style.setProperty("background-size","cover","important");
     target.style.setProperty("background-position","center center","important");
