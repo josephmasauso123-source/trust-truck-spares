@@ -82,7 +82,7 @@
     if(!target)return;
     const overlay=mode==="hero"
       ?"linear-gradient(112deg,rgba(8,25,55,.68),rgba(16,43,102,.32)),"
-      :"linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.52)),";
+      :"linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.86)),";
     target.style.setProperty("background-image",overlay+"url("+JSON.stringify(url)+")","important");
     target.style.setProperty("background-size","cover","important");
     target.style.setProperty("background-position","center center","important");
