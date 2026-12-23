@@ -26,13 +26,31 @@ Deno.serve(async (request: Request) => {
     });
   }
 
-  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const brevoKey = Deno.env.get("BREVO_API_KEY");
   const fromEmail = Deno.env.get("ENQUIRY_FROM_EMAIL");
-  if (!resendKey || !fromEmail) {
-    return new Response(JSON.stringify({ error: "Email service is not configured" }), {
+  const fromName = Deno.env.get("ENQUIRY_FROM_NAME") || "Trust Truck Spares Limited";
+  if (!brevoKey || !fromEmail) {
+    return new Response(JSON.stringify({ error: "Brevo email service is not configured" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }
+
+  const sendBrevoEmail = async (message: Record<string, unknown>) => {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": brevoKey,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { email: fromEmail, name: fromName },
+        ...message
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    return { response, result };
+  };
 
   try {
     const payload = await request.json();
@@ -69,36 +87,27 @@ Deno.serve(async (request: Request) => {
       "Enquiry ID: " + String(record.id ?? "")
     ].join("\n");
 
-    const emailPayload: Record<string, unknown> = {
-      from: fromEmail,
-      to: [recipient],
+    const adminMessage: Record<string, unknown> = {
+      to: [{ email: recipient }],
       subject: "New website enquiry: " + customerName,
-      html,
-      text: textBody
+      htmlContent: html,
+      textContent: textBody
     };
     if (customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
-      emailPayload.reply_to = customerEmail;
+      adminMessage.replyTo = { email: customerEmail };
     }
 
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + resendKey,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(emailPayload)
-    });
-    const result = await response.json().catch(() => ({}));
+    const { response, result } = await sendBrevoEmail(adminMessage);
     if (!response.ok) {
-      console.error("Resend admin notification failed:", response.status, result);
-      return new Response(JSON.stringify({ error: "Email provider rejected the admin notification" }), {
+      console.error("Brevo admin notification failed:", response.status, result);
+      return new Response(JSON.stringify({ error: "Brevo rejected the admin notification" }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
 
     let customerConfirmationSent = false;
     let customerConfirmationId: string | null = null;
-    if (customerEmail && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)) {
+    if (customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       const confirmationHtml = `
         <h2>Thank you for contacting Trust Truck Spares</h2>
         <p>Hello ${escapeHtml(customerName)},</p>
@@ -109,39 +118,30 @@ Deno.serve(async (request: Request) => {
         <p>For urgent assistance, please contact our team directly.</p>
         <p>Trust Truck Spares Limited</p>
       `;
-      const confirmationResponse = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + resendKey,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [customerEmail],
-          subject: "We received your enquiry | Trust Truck Spares",
-          html: confirmationHtml,
-          text: [
-            "Thank you for contacting Trust Truck Spares.",
-            "Hello " + customerName + ",",
-            "We have received your enquiry and our team will get back to you as soon as possible.",
-            "Product: " + productName,
-            "Message: " + (message || "No additional message"),
-            "Trust Truck Spares Limited"
-          ].join("\\n")
-        })
+      const { response: confirmationResponse, result: confirmationResult } = await sendBrevoEmail({
+        to: [{ email: customerEmail, name: customerName }],
+        subject: "We received your enquiry | Trust Truck Spares",
+        htmlContent: confirmationHtml,
+        textContent: [
+          "Thank you for contacting Trust Truck Spares.",
+          "Hello " + customerName + ",",
+          "We have received your enquiry and our team will get back to you as soon as possible.",
+          "Product: " + productName,
+          "Message: " + (message || "No additional message"),
+          "Trust Truck Spares Limited"
+        ].join("\n")
       });
-      const confirmationResult = await confirmationResponse.json().catch(() => ({}));
       if (confirmationResponse.ok) {
         customerConfirmationSent = true;
-        customerConfirmationId = confirmationResult.id ?? null;
+        customerConfirmationId = confirmationResult.messageId ?? null;
       } else {
-        console.error("Customer confirmation email failed:", confirmationResponse.status, confirmationResult);
+        console.error("Brevo customer confirmation failed:", confirmationResponse.status, confirmationResult);
       }
     }
 
     return new Response(JSON.stringify({
       success: true,
-      admin_email_id: result.id ?? null,
+      admin_email_id: result.messageId ?? null,
       customer_confirmation_sent: customerConfirmationSent,
       customer_confirmation_id: customerConfirmationId
     }), {
