@@ -349,3 +349,95 @@
   document.head.appendChild(style);
  }
 })();
+
+
+/* Resolve the white-on-white action button conflict after all page styles load. */
+(function(){
+ const css=`
+  /* Action buttons must retain a coloured surface and contrasting text. */
+  body a.btn-red,
+  body button.btn-red,
+  body .btn.btn-red,
+  body .tts-readable-panel a.btn-red,
+  body .tts-readable-panel button.btn-red,
+  body #contact .category a.btn,
+  body #customer-enquiry button#submitEnquiry{
+   display:inline-flex!important;
+   align-items:center!important;
+   justify-content:center!important;
+   visibility:visible!important;
+   opacity:1!important;
+   background:#bd202e!important;
+   background-color:#bd202e!important;
+   color:#ffffff!important;
+   -webkit-text-fill-color:#ffffff!important;
+   border:2px solid #bd202e!important;
+   text-decoration:none!important;
+   text-shadow:none!important;
+   font-weight:800!important;
+   min-height:46px!important;
+   position:relative!important;
+   z-index:5!important;
+  }
+  body a.btn-outline,
+  body button.btn-outline,
+  body .btn.btn-outline{
+   display:inline-flex!important;
+   align-items:center!important;
+   justify-content:center!important;
+   visibility:visible!important;
+   opacity:1!important;
+   background:#102b66!important;
+   background-color:#102b66!important;
+   color:#ffffff!important;
+   -webkit-text-fill-color:#ffffff!important;
+   border:2px solid #ffffff!important;
+   text-decoration:none!important;
+   text-shadow:none!important;
+  }
+  body a.btn-red:hover,body button.btn-red:hover,body .btn.btn-red:hover{
+   background:#102b66!important;background-color:#102b66!important;
+   border-color:#102b66!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  }
+
+  /* Home: readable light panels behind all blue/red hero copy, regardless of
+     whether the saved background image has finished loading. */
+  body[data-page="home"] #home .hero-grid > div:first-child,
+  body[data-page="home"] #home #homepageAboutPanel{
+   background:rgba(255,255,255,.96)!important;
+   color:#102b66!important;
+   border:1px solid rgba(16,43,102,.18)!important;
+   border-radius:22px!important;
+   padding:clamp(20px,3vw,32px)!important;
+   box-shadow:0 12px 34px rgba(5,20,50,.25)!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child :where(.eyebrow,h1,p),
+  body[data-page="home"] #home #homepageAboutPanel :where(.eyebrow,h2,p,.stat strong,.stat small){
+   color:#102b66!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child h1 span,
+  body[data-page="home"] #home .hero-grid > div:first-child .eyebrow,
+  body[data-page="home"] #home #homepageAboutPanel .eyebrow,
+  body[data-page="home"] #home #homepageAboutPanel .stat small{
+   color:#bd202e!important;
+  }
+  body[data-page="home"] #home #homepageAboutPanel .stat{
+   border-top:1px solid rgba(16,43,102,.2)!important;
+  }
+  body[data-page="home"] #home .hero-grid > div:first-child .btn-outline{
+   background:#102b66!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+   border-color:#102b66!important;
+  }
+  @media(max-width:800px){
+   body[data-page="home"] #home .hero-grid > div:first-child,
+   body[data-page="home"] #home #homepageAboutPanel{padding:20px!important}
+  }
+ `;
+ let style=document.getElementById("tts-persistent-button-home-contrast");
+ if(!style){style=document.createElement("style");style.id="tts-persistent-button-home-contrast";document.head.appendChild(style);}
+ style.textContent=css;
+})();
