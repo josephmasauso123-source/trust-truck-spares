@@ -1128,57 +1128,88 @@ const rows=brands.filter(x=>String(x.name||"").toLowerCase().includes(q));
 $("brandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editBrand('${x.id}')">Edit</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No brands found.</td></tr>';
 }
 function makeSlug(value){return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
-function editBrand(id){const x=brands.find(b=>b.id===id);if(!x)return;$("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Brand";$("saveBrandBtn").textContent="Update Brand";}
-function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Brand";$("saveBrandBtn").textContent="Save Brand";}
-$("brandForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("brandId").value,name=$("brandName").value.trim();if(!name)return;const payload={name,slug:makeSlug(name)};const result=id?await db.from("tts_brands").update(payload).eq("id",id):await db.from("tts_brands").insert(payload);if(result.error){notify("Brand save failed: "+result.error.message,true);return;}notify("Brand saved.");clearBrandForm();await loadBrands();});
-$("clearBrandBtn").addEventListener("click",clearBrandForm);
-$("brandSearch").addEventListener("input",renderBrands);
-$("refreshBrands").addEventListener("click",loadBrands);
-
-
-// Goods brands are managed independently from truck manufacturers.
+async function showBrandSymbolPreview(inputId,previewId,url){
+ const host=$(previewId),file=$(inputId).files[0],src=file?URL.createObjectURL(file):url;
+ host.innerHTML=src?'<img src="'+escapeHTML(src)+'" alt="Brand symbol preview"><span>'+(file?'New symbol selected':'Current saved symbol')+'</span>':'No symbol selected';
+}
+async function saveBrandSymbol(pageKey,file){
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use a JPG, PNG or WebP symbol image.");
+ if(file.size>10*1024*1024)throw new Error("Symbol image must not exceed 10 MB.");
+ const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1],path="appearance/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const {error:uploadError}=await db.storage.from("tts-products").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+ if(uploadError)throw uploadError;
+ const url=db.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
+ const {data:old,error:readError}=await db.from("tts_site_appearance").select("background_url").eq("page_key",pageKey).maybeSingle();
+ if(readError)throw readError;
+ const {error}=await db.from("tts_site_appearance").upsert({page_key:pageKey,background_url:old?.background_url||null,logo_url:url,updated_at:new Date().toISOString()},{onConflict:"page_key"});
+ if(error)throw error;
+}
+async function loadBrands(){
+ const {data,error}=await db.from("tts_brands").select("*").order("name");
+ if(error){notify("Could not load truck models: "+error.message,true);return;}
+ brands=data||[];renderBrands();await loadBrandsAndCategories();
+}
+function renderBrands(){
+ const q=$("brandSearch").value.toLowerCase(),rows=brands.filter(x=>String(x.name||"").toLowerCase().includes(q));
+ $("brandsTable").innerHTML=rows.length?rows.map(x=>'<tr><td>'+escapeHTML(x.name)+'</td><td><div class="actions"><button class="secondary" onclick="editBrand(\''+x.id+'\')">Edit</button></div></td></tr>').join(""):'<tr><td colspan="2" class="empty">No truck models found.</td></tr>';
+}
+function makeSlug(value){return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+async function editBrand(id){
+ const x=brands.find(b=>b.id===id);if(!x)return;
+ $("brandId").value=x.id;$("brandName").value=x.name;$("brandFormTitle").textContent="Edit Truck Model";$("saveBrandBtn").textContent="Update Truck Model";
+ const {data,error}=await db.from("tts_site_appearance").select("logo_url").eq("page_key","truck-model:"+x.name).maybeSingle();
+ if(error){notify("Could not load truck model symbol: "+error.message,true);return;}
+ $("brandSymbol").value="";await showBrandSymbolPreview("brandSymbol","brandSymbolPreview",data?.logo_url);
+}
+function clearBrandForm(){$("brandForm").reset();$("brandId").value="";$("brandFormTitle").textContent="Add Truck Model";$("saveBrandBtn").textContent="Save Truck Model";$("brandSymbolPreview").textContent="No symbol selected";}
+$("brandSymbol").addEventListener("change",()=>showBrandSymbolPreview("brandSymbol","brandSymbolPreview"));
+$("brandForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("brandId").value,name=$("brandName").value.trim(),file=$("brandSymbol").files[0];if(!name)return;
+ const button=$("saveBrandBtn");button.disabled=true;button.textContent="Saving...";
+ try{const payload={name,slug:makeSlug(name)},result=id?await db.from("tts_brands").update(payload).eq("id",id):await db.from("tts_brands").insert(payload);
+  if(result.error)throw result.error;if(file)await saveBrandSymbol("truck-model:"+name,file);
+  notify(file?"Truck model and symbol saved.":"Truck model saved.");clearBrandForm();await loadBrands();
+ }catch(error){notify("Truck model save failed: "+error.message,true);}
+ finally{button.disabled=false;button.textContent=$("brandId").value?"Update Truck Model":"Save Truck Model";}
+});
+$("clearBrandBtn").addEventListener("click",clearBrandForm);$("brandSearch").addEventListener("input",renderBrands);$("refreshBrands").addEventListener("click",loadBrands);
 
 async function loadGoodsBrands(){
-  const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
-  if(error){notify("Could not load product brands / distributors: "+error.message,true);return;}
-  goodsBrands=data||[];
-  renderGoodsBrands();
+ const {data,error}=await db.from("tts_goods_brands").select("*").order("name");
+ if(error){notify("Could not load product brands / distributors: "+error.message,true);return;}
+ goodsBrands=data||[];renderGoodsBrands();
 }
 function renderGoodsBrands(){
-  const q=$("goodsBrandSearch").value.toLowerCase();
-  const rows=goodsBrands.filter(x=>String(x.name||"").toLowerCase().includes(q));
-  $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand('${x.id}')">Edit</button><button class="danger" onclick="deleteGoodsBrand('${x.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="2" class="empty">No product brands / distributors found.</td></tr>';
+ const q=$("goodsBrandSearch").value.toLowerCase(),rows=goodsBrands.filter(x=>String(x.name||"").toLowerCase().includes(q));
+ $("goodsBrandsTable").innerHTML=rows.length?rows.map(x=>'<tr><td>'+escapeHTML(x.name)+'</td><td><div class="actions"><button class="secondary" onclick="editGoodsBrand(\''+x.id+'\')">Edit</button><button class="danger" onclick="deleteGoodsBrand(\''+x.id+'\')">Delete</button></div></td></tr>').join(""):'<tr><td colspan="2" class="empty">No product brands / distributors found.</td></tr>';
 }
-function editGoodsBrand(id){
-  const item=goodsBrands.find(x=>x.id===id);if(!item)return;
-  $("goodsBrandId").value=item.id;$("goodsBrandName").value=item.name;
-  $("goodsBrandFormTitle").textContent="Edit Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Update Product Brand / Distributor";
+async function editGoodsBrand(id){
+ const item=goodsBrands.find(x=>x.id===id);if(!item)return;
+ $("goodsBrandId").value=item.id;$("goodsBrandName").value=item.name;$("goodsBrandFormTitle").textContent="Edit Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Update Product Brand / Distributor";
+ const {data,error}=await db.from("tts_site_appearance").select("logo_url").eq("page_key","goods-brand:"+item.name).maybeSingle();
+ if(error){notify("Could not load product brand symbol: "+error.message,true);return;}
+ $("goodsBrandSymbol").value="";await showBrandSymbolPreview("goodsBrandSymbol","goodsBrandSymbolPreview",data?.logo_url);
 }
-function clearGoodsBrandForm(){
-  $("goodsBrandForm").reset();$("goodsBrandId").value="";
-  $("goodsBrandFormTitle").textContent="Add Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Save Product Brand / Distributor";
-}
+function clearGoodsBrandForm(){$("goodsBrandForm").reset();$("goodsBrandId").value="";$("goodsBrandFormTitle").textContent="Add Product Brand / Distributor";$("saveGoodsBrandBtn").textContent="Save Product Brand / Distributor";$("goodsBrandSymbolPreview").textContent="No symbol selected";}
+$("goodsBrandSymbol").addEventListener("change",()=>showBrandSymbolPreview("goodsBrandSymbol","goodsBrandSymbolPreview"));
 async function deleteGoodsBrand(id){
-  const item=goodsBrands.find(x=>x.id===id);if(!item)return;
-  if(!confirm("Delete the product brand / distributor \""+item.name+"\"? This cannot be undone."))return;
-  const {error}=await db.from("tts_goods_brands").delete().eq("id",id);
-  if(error){notify("Goods brand delete failed: "+error.message,true);return;}
-  notify("Goods brand deleted.");clearGoodsBrandForm();await loadGoodsBrands();
+ const item=goodsBrands.find(x=>x.id===id);if(!item)return;
+ if(!confirm("Delete the product brand / distributor \""+item.name+"\"? This cannot be undone."))return;
+ const {error}=await db.from("tts_goods_brands").delete().eq("id",id);
+ if(error){notify("Goods brand delete failed: "+error.message,true);return;}
+ notify("Goods brand deleted.");clearGoodsBrandForm();await loadGoodsBrands();
 }
 $("goodsBrandForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const id=$("goodsBrandId").value,name=$("goodsBrandName").value.trim();
-  if(!name)return;
-  const result=id
-    ?await db.from("tts_goods_brands").update({name}).eq("id",id)
-    :await db.from("tts_goods_brands").insert({name});
-  if(result.error){notify("Goods brand save failed: "+result.error.message,true);return;}
-  notify(id?"Goods brand updated.":"Goods brand added.");
-  clearGoodsBrandForm();await loadGoodsBrands();
+ e.preventDefault();const id=$("goodsBrandId").value,name=$("goodsBrandName").value.trim(),file=$("goodsBrandSymbol").files[0];if(!name)return;
+ const button=$("saveGoodsBrandBtn");button.disabled=true;button.textContent="Saving...";
+ try{const result=id?await db.from("tts_goods_brands").update({name}).eq("id",id):await db.from("tts_goods_brands").insert({name});
+  if(result.error)throw result.error;if(file)await saveBrandSymbol("goods-brand:"+name,file);
+  notify(file?"Product brand and symbol saved.":"Product brand saved.");clearGoodsBrandForm();await loadGoodsBrands();
+ }catch(error){notify("Product brand save failed: "+error.message,true);}
+ finally{button.disabled=false;button.textContent=$("goodsBrandId").value?"Update Product Brand / Distributor":"Save Product Brand / Distributor";}
 });
-$("clearGoodsBrandBtn").addEventListener("click",clearGoodsBrandForm);
-$("goodsBrandSearch").addEventListener("input",renderGoodsBrands);
-$("refreshGoodsBrands").addEventListener("click",loadGoodsBrands);
+$("clearGoodsBrandBtn").addEventListener("click",clearGoodsBrandForm);$("goodsBrandSearch").addEventListener("input",renderGoodsBrands);$("refreshGoodsBrands").addEventListener("click",loadGoodsBrands);
 
 async function loadCategories(){
 const {data,error}=await db.from("tts_categories").select("*").order("name");
@@ -1627,11 +1658,11 @@ async function loadSavedAppearanceList(){
   if(error)throw error;
   const rows=data||[];
   if(!rows.length){host.innerHTML="<p>No backgrounds or symbols have been saved yet.</p>";return;}
-  host.innerHTML='<div class="table-wrap"><table><thead><tr><th>Page / Brand</th><th>Background</th><th>Symbol / Logo</th><th>Action</th></tr></thead><tbody>'+rows.map(row=>{
-   const bg=row.background_url?'<a href="'+appearanceEscape(row.background_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.background_url)+'" alt="Saved background" style="width:110px;height:64px;object-fit:cover;border-radius:6px"></a>':'<small>Not set</small>';
-   const logo=row.logo_url?'<a href="'+appearanceEscape(row.logo_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.logo_url)+'" alt="Saved symbol or logo" style="width:64px;height:64px;object-fit:contain;border-radius:6px"></a>':'<small>Not set</small>';
-   return '<tr><td>'+appearanceEscape(appearanceTargetLabel(row.page_key))+'</td><td>'+bg+'</td><td>'+logo+'</td><td><button type="button" class="secondary" data-appearance-edit="'+appearanceEscape(row.page_key)+'">Edit</button></td></tr>';
-  }).join("")+'</tbody></table></div>';
+  host.innerHTML='<div class="appearance-card-grid">'+rows.map(row=>{
+    const bg=row.background_url?'<a href="'+appearanceEscape(row.background_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.background_url)+'" alt="Saved background"></a>':'<div class="appearance-image-empty">No background saved</div>';
+    const logo=row.logo_url?'<a href="'+appearanceEscape(row.logo_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.logo_url)+'" alt="Saved symbol or logo"></a>':'<div class="appearance-image-empty">No symbol saved</div>';
+    return '<article class="appearance-card"><div class="appearance-card-head">'+appearanceEscape(appearanceTargetLabel(row.page_key))+'</div><div class="appearance-card-body"><div class="appearance-card-images"><div class="appearance-image-slot">'+bg+'Background</div><div class="appearance-image-slot">'+logo+'Symbol / logo</div></div><div class="appearance-actions"><button type="button" class="secondary" data-appearance-edit="'+appearanceEscape(row.page_key)+'">Edit this item</button></div></div></article>';
+   }).join("")+'</div>';
   host.querySelectorAll("[data-appearance-edit]").forEach(button=>button.addEventListener("click",async()=>{
    appearanceGet("appearanceTarget").value=button.dataset.appearanceEdit;
    await loadAppearanceSettings();
