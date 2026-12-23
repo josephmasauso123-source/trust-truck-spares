@@ -90,6 +90,18 @@ td img{width:55px;height:48px;object-fit:cover;border-radius:5px}
 .symbol-preview{min-height:64px;margin-top:8px;display:flex;align-items:center;gap:12px;color:#405168}
 .symbol-preview img{width:66px;height:66px;object-fit:contain;background:#fff;border:1px solid #dce4ed;border-radius:9px;padding:4px}
 @media(max-width:650px){.appearance-fields{grid-template-columns:1fr}.appearance-editor,.appearance-saved{padding:15px}.appearance-card-grid{grid-template-columns:1fr}}
+.appearance-group{margin-top:24px;padding-top:18px;border-top:1px solid #dce4ed}
+.appearance-group:first-child{border-top:0;margin-top:0;padding-top:0}
+.appearance-group h4{margin:0 0 6px;color:#102b46;font-size:16px}
+.appearance-group>p{margin:0 0 12px;color:#526277;font-size:13px}
+.appearance-card-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.appearance-card-body{padding:16px}
+.appearance-image-slot.is-background img{height:132px;object-fit:cover}
+.appearance-image-slot.is-symbol img{height:112px;object-fit:contain}
+.appearance-card-head{font-size:14px}
+.appearance-card .appearance-actions{margin-top:14px}
+@media(max-width:650px){.appearance-card-grid{grid-template-columns:1fr}}
+
 @media(max-width:650px){
 .container{padding:12px}
 .cards{grid-template-columns:1fr 1fr}
@@ -1682,24 +1694,44 @@ function appearanceTargetLabel(key){
 async function loadSavedAppearanceList(){
  const host=appearanceGet("savedAppearanceList");
  if(!host||!appearanceDb)return;
- host.innerHTML="<p>Loading saved backgrounds...</p>";
+ host.innerHTML="<p>Loading saved appearance items...</p>";
  try{
-  const {data,error}=await appearanceDb.from("tts_site_appearance").select("page_key,background_url,logo_url,updated_at").or("background_url.not.is.null,logo_url.not.is.null").order("page_key");
+  const {data,error}=await appearanceDb.from("tts_site_appearance")
+   .select("page_key,background_url,logo_url,updated_at")
+   .or("background_url.not.is.null,logo_url.not.is.null").order("page_key");
   if(error)throw error;
   const rows=data||[];
-  if(!rows.length){host.innerHTML="<p>No backgrounds or symbols have been saved yet.</p>";return;}
-  host.innerHTML='<div class="appearance-card-grid">'+rows.map(row=>{
-    const bg=row.background_url?'<a href="'+appearanceEscape(row.background_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.background_url)+'" alt="Saved background"></a>':'<div class="appearance-image-empty">No background saved</div>';
-    const logo=row.logo_url?'<a href="'+appearanceEscape(row.logo_url)+'" target="_blank" rel="noopener"><img src="'+appearanceEscape(row.logo_url)+'" alt="Saved symbol or logo"></a>':'<div class="appearance-image-empty">No symbol saved</div>';
-    return '<article class="appearance-card"><div class="appearance-card-head">'+appearanceEscape(appearanceTargetLabel(row.page_key))+'</div><div class="appearance-card-body"><div class="appearance-card-images"><div class="appearance-image-slot">'+bg+'Background</div><div class="appearance-image-slot">'+logo+'Symbol / logo</div></div><div class="appearance-actions"><button type="button" class="secondary" data-appearance-edit="'+appearanceEscape(row.page_key)+'">Edit this item</button></div></div></article>';
-   }).join("")+'</div>';
+  if(!rows.length){host.innerHTML="<p>No saved backgrounds or symbols yet. Upload one above to get started.</p>";return;}
+  const esc=appearanceEscape;
+  const backgroundRows=rows.filter(x=>x.background_url);
+  const truckLogos=rows.filter(x=>x.logo_url&&x.page_key.startsWith("truck-model:"));
+  const goodsLogos=rows.filter(x=>x.logo_url&&x.page_key.startsWith("goods-brand:"));
+  const otherLogos=rows.filter(x=>x.logo_url&&!x.page_key.startsWith("truck-model:")&&!x.page_key.startsWith("goods-brand:"));
+  const card=(row,type)=>{
+   const isBg=type==="background";
+   const url=isBg?row.background_url:row.logo_url;
+   const label=appearanceTargetLabel(row.page_key);
+   const image='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="'+(isBg?"Background for ":"Logo for ")+esc(label)+'"></a>';
+   return '<article class="appearance-card"><div class="appearance-card-head">'+esc(label)+'</div><div class="appearance-card-body"><div class="appearance-image-slot '+(isBg?"is-background":"is-symbol")+'">'+image+'<span>'+(isBg?"Page background":"Brand symbol / logo")+'</span></div><div class="appearance-actions"><button type="button" class="secondary" data-appearance-edit="'+esc(row.page_key)+'">'+(isBg?"Edit background":"Edit symbol")+'</button></div></div></article>';
+  };
+  const group=(title,description,list,type)=>{
+   if(!list.length)return "";
+   return '<section class="appearance-group"><h4>'+title+'</h4><p>'+description+'</p><div class="appearance-card-grid">'+list.map(row=>card(row,type)).join("")+'</div></section>';
+  };
+  host.innerHTML=
+   group("Page backgrounds","Each photograph is shown separately and belongs to the page named on its card.",backgroundRows,"background")+
+   group("Truck model symbols","Logos uploaded for the eight truck manufacturer pages.",truckLogos,"symbol")+
+   group("Product brand symbols","Logos uploaded for ALLMAX, AOKLY, UNITRUCK and other product brands.",goodsLogos,"symbol")+
+   group("Other page logos","Additional logos saved against general website pages.",otherLogos,"symbol");
   host.querySelectorAll("[data-appearance-edit]").forEach(button=>button.addEventListener("click",async()=>{
    appearanceGet("appearanceTarget").value=button.dataset.appearanceEdit;
    await loadAppearanceSettings();
    appearanceGet("appearanceTarget").scrollIntoView({behavior:"smooth",block:"center"});
-   appearanceGet("appearanceMessage").textContent="Editing saved settings for "+appearanceTargetLabel(button.dataset.appearanceEdit)+". Choose replacement images or save without selecting files to keep the existing images.";
+   appearanceGet("appearanceMessage").textContent="Editing "+appearanceTargetLabel(button.dataset.appearanceEdit)+". Replace only the image you want to change. The other saved image will be kept.";
   }));
- }catch(error){host.innerHTML="<p>Could not load saved backgrounds: "+appearanceEscape(formatAppearanceError(error))+"</p>";}
+ }catch(error){
+  host.innerHTML="<p>Could not load saved appearance items: "+appearanceEscape(formatAppearanceError(error))+"</p>";
+ }
 }
 async function loadAppearanceSettings(){
  const db=appearanceDb;
