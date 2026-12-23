@@ -271,3 +271,81 @@
   document.head.appendChild(style);
  }
 })();
+
+
+/* Final visibility fixes: keep red/blue branding readable over the home background
+   and restore high-contrast action buttons on the contact page. */
+(function(){
+ const css=`
+  /* Home hero: give the brand-coloured copy a clean surface over any uploaded photo. */
+  body[data-page="home"] .tts-page-background#home .hero-grid > div:first-child,
+  body[data-page="home"] .tts-page-background#home .hero-panel{
+   background:rgba(255,255,255,.96)!important;
+   color:#102b66!important;
+   border:1px solid rgba(16,43,102,.16)!important;
+   border-radius:22px!important;
+   padding:clamp(20px,3vw,32px)!important;
+   box-shadow:0 12px 34px rgba(5,20,50,.24)!important;
+   text-shadow:none!important;
+  }
+  body[data-page="home"] .tts-page-background#home .hero-grid > div:first-child :where(h1,h2,h3,p,span,div,strong,small){
+   color:#102b66!important;
+   -webkit-text-stroke:0!important;
+   text-shadow:none!important;
+  }
+  body[data-page="home"] .tts-page-background#home .hero-grid > div:first-child h1 span,
+  body[data-page="home"] .tts-page-background#home .hero-grid > div:first-child .eyebrow,
+  body[data-page="home"] .tts-page-background#home .hero-grid > div:first-child .eyebrow:before,
+  body[data-page="home"] .tts-page-background#home .hero-panel .eyebrow{
+   color:#bd202e!important;
+  }
+  body[data-page="home"] .tts-page-background#home .hero-panel :where(h2,p,strong,small){
+   color:#102b66!important;
+   text-shadow:none!important;
+   -webkit-text-stroke:0!important;
+  }
+  body[data-page="home"] .tts-page-background#home .hero-panel .stat{
+   border-top-color:rgba(16,43,102,.2)!important;
+  }
+  body[data-page="home"] .tts-page-background#home .hero-panel .stat strong{color:#102b66!important}
+  body[data-page="home"] .tts-page-background#home .hero-panel .stat small{color:#bd202e!important}
+
+  /* Contact actions: never allow the global button rule to wash out red buttons. */
+  body[data-page="contact"] a.btn,
+  body[data-page="contact"] button.btn,
+  body[data-page="contact"] .btn-red,
+  body[data-page="contact"] #customer-enquiry button[type="submit"]{
+   display:inline-flex!important;
+   align-items:center!important;
+   justify-content:center!important;
+   visibility:visible!important;
+   opacity:1!important;
+   min-height:46px!important;
+   padding:12px 22px!important;
+   background:#bd202e!important;
+   color:#fff!important;
+   border:2px solid #bd202e!important;
+   border-radius:999px!important;
+   font-weight:800!important;
+   text-shadow:none!important;
+   box-shadow:0 7px 18px rgba(115,20,35,.24)!important;
+   position:relative!important;
+   z-index:2!important;
+  }
+  body[data-page="contact"] a.btn:hover,
+  body[data-page="contact"] button.btn:hover{
+   background:#102b66!important;
+   color:#fff!important;
+   border-color:#102b66!important;
+  }
+  body[data-page="contact"] .category a.btn{margin-top:8px!important}
+  body[data-page="contact"] .category{overflow:visible!important}
+  body[data-page="contact"] #customer-enquiry button[type="submit"]{cursor:pointer!important}
+ `;
+ if(!document.getElementById("tts-contact-home-visibility-fix")){
+  const style=document.createElement("style");
+  style.id="tts-contact-home-visibility-fix";
+  style.textContent=css;
+  document.head.appendChild(style);
+ }
+})();
