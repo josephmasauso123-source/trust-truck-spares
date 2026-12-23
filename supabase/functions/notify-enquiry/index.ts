@@ -90,12 +90,61 @@ Deno.serve(async (request: Request) => {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      console.error("Resend email request failed:", response.status, result);
-      return new Response(JSON.stringify({ error: "Email provider rejected the notification" }), {
+      console.error("Resend admin notification failed:", response.status, result);
+      return new Response(JSON.stringify({ error: "Email provider rejected the admin notification" }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
-    return new Response(JSON.stringify({ success: true, email_id: result.id ?? null }), {
+
+    let customerConfirmationSent = false;
+    let customerConfirmationId: string | null = null;
+    if (customerEmail && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)) {
+      const confirmationHtml = `
+        <h2>Thank you for contacting Trust Truck Spares</h2>
+        <p>Hello ${escapeHtml(customerName)},</p>
+        <p>We have received your enquiry and our team will get back to you as soon as possible.</p>
+        <p><strong>Enquiry details</strong></p>
+        <p>Product: ${escapeHtml(productName)}</p>
+        <p>Message: ${escapeHtml(message || "No additional message")}</p>
+        <p>For urgent assistance, please contact our team directly.</p>
+        <p>Trust Truck Spares Limited</p>
+      `;
+      const confirmationResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + resendKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [customerEmail],
+          subject: "We received your enquiry | Trust Truck Spares",
+          html: confirmationHtml,
+          text: [
+            "Thank you for contacting Trust Truck Spares.",
+            "Hello " + customerName + ",",
+            "We have received your enquiry and our team will get back to you as soon as possible.",
+            "Product: " + productName,
+            "Message: " + (message || "No additional message"),
+            "Trust Truck Spares Limited"
+          ].join("\\n")
+        })
+      });
+      const confirmationResult = await confirmationResponse.json().catch(() => ({}));
+      if (confirmationResponse.ok) {
+        customerConfirmationSent = true;
+        customerConfirmationId = confirmationResult.id ?? null;
+      } else {
+        console.error("Customer confirmation email failed:", confirmationResponse.status, confirmationResult);
+      }
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
+      admin_email_id: result.id ?? null,
+      customer_confirmation_sent: customerConfirmationSent,
+      customer_confirmation_id: customerConfirmationId
+    }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   } catch (error) {
