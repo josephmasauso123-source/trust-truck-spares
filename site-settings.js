@@ -53,7 +53,7 @@
    const db=window.supabase.createClient(URL,KEY);
    const path=location.pathname.split("/").pop()||"index.html";
    const params=new URLSearchParams(location.search);
-   let pageKey=({ "index.html":"home","contact.html":"contact","products.html":"products","product.html":"product-detail","about.html":"about","brands.html":params.get("view")==="goods"?"goods-brands":params.get("view")==="truck"?"truck-models":"truck-models","truck-brand.html":"truck-model:"+params.get("brand") })[path]||"home";
+   let pageKey=({ "index.html":"home","contact.html":"contact","products.html":params.get("goods")?"goods-brand:"+params.get("goods"):"products","product.html":"product-detail","about.html":"about","brands.html":params.get("view")==="goods"?"goods-brands":params.get("view")==="truck"?"truck-models":"truck-models","truck-brand.html":"truck-model:"+params.get("brand") })[path]||"home";
    const keys=[pageKey];
    if(path==="brands.html"&&params.get("view")==="goods")keys.push("goods-brands");
    const {data,error}=await db.from("tts_site_appearance").select("page_key,background_url,logo_url").in("page_key",keys);
