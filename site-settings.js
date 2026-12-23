@@ -578,3 +578,22 @@
  if(!style){style=document.createElement("style");style.id="tts-home-all-white-surfaces-transparent";document.head.appendChild(style);}
  style.textContent=css;
 })();
+
+/* Specific correction: the LEFT hero copy panel must reveal the selected
+   page background more clearly than the ABOUT panel. */
+(function(){
+ const css=`
+  body[data-page="home"] #home .hero-grid > div:first-child{
+   background:rgba(255,255,255,.28)!important;
+   background-color:rgba(255,255,255,.28)!important;
+   background-image:none!important;
+   -webkit-backdrop-filter:blur(1px)!important;
+   backdrop-filter:blur(1px)!important;
+   border:1px solid rgba(255,255,255,.38)!important;
+   box-shadow:0 10px 30px rgba(0,0,0,.10)!important;
+  }
+ `;
+ let style=document.getElementById("tts-home-left-panel-transparency");
+ if(!style){style=document.createElement("style");style.id="tts-home-left-panel-transparency";document.head.appendChild(style);}
+ style.textContent=css;
+})();
