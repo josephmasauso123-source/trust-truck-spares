@@ -88,16 +88,19 @@
   const q=new URLSearchParams(location.search);
   let key="home";
   if(path==="contact.html")key="contact";
-  else if(path==="products.html")key=q.get("goods")?"goods-brand:"+q.get("goods"):"products";
+  else if(path==="products.html")key=q.get("goods")?"goods-brand:"+q.get("goods"):"goods-products";
   else if(path==="product.html")key="product-detail";
   else if(path==="about.html")key="about";
   else if(path==="brands.html")key=q.get("view")==="goods"?"goods-brands":"truck-models";
   else if(path==="truck-brand.html")key="truck-model:"+q.get("brand");
   try{
    const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2");
-   const result=await client.from("tts_site_appearance").select("background_url,logo_url,updated_at").eq("page_key",key).maybeSingle();
+   const fallbackKey=path==="products.html"&&q.get("goods")?"goods-products":null;
+   const keys=fallbackKey?[key,fallbackKey]:[key];
+   const result=await client.from("tts_site_appearance").select("page_key,background_url,logo_url,updated_at").in("page_key",keys);
    if(result.error)throw result.error;
-   const record=result.data;
+   if(result.error)throw result.error;
+   const record=(result.data||[]).find(x=>x.page_key===key)||(result.data||[]).find(x=>x.page_key===fallbackKey);
    if(!record||!record.background_url){
     document.documentElement.dataset.ttsBackgroundStatus="not-added";
     console.info("TTS background NOT ADDED for "+key);
