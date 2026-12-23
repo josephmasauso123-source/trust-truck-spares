@@ -1741,6 +1741,14 @@ async function uploadAppearanceImage(file){
  if(error)throw error;
  return appearanceDb.storage.from("tts-products").getPublicUrl(path).data.publicUrl;
 }
+function previewAppearanceFile(inputId,hostId,label){
+ const file=appearanceGet(inputId).files[0],host=appearanceGet(hostId);
+ if(!file){loadAppearanceSettings();return;}
+ const url=URL.createObjectURL(file);
+ host.innerHTML='<img src="'+appearanceEscape(url)+'" alt="'+label+' preview">';
+}
+appearanceGet("appearanceBackground").addEventListener("change",()=>previewAppearanceFile("appearanceBackground","appearanceBackgroundPreview","Background"));
+appearanceGet("appearanceLogo").addEventListener("change",()=>previewAppearanceFile("appearanceLogo","appearanceLogoPreview","Brand symbol"));
 appearanceGet("refreshSavedAppearanceBtn").addEventListener("click",loadSavedAppearanceList);
 appearanceGet("appearanceTarget").addEventListener("change",loadAppearanceSettings);
 appearanceGet("reloadAppearanceBtn").addEventListener("click",loadAppearanceSettings);
