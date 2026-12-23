@@ -80,3 +80,68 @@
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyAppearance,{once:true});else applyAppearance();
 })();
+
+/* Reliable page background application with a visible load status. */
+(function(){
+ async function applySavedPageBackground(){
+  const path=location.pathname.split("/").pop()||"index.html";
+  const q=new URLSearchParams(location.search);
+  let key="home";
+  if(path==="contact.html")key="contact";
+  else if(path==="products.html")key=q.get("goods")?"goods-brand:"+q.get("goods"):"products";
+  else if(path==="product.html")key="product-detail";
+  else if(path==="about.html")key="about";
+  else if(path==="brands.html")key=q.get("view")==="goods"?"goods-brands":"truck-models";
+  else if(path==="truck-brand.html")key="truck-model:"+q.get("brand");
+  try{
+   const client=window.supabase.createClient("https://unnngjgvortrldpdzfdk.supabase.co","sb_publishable_cn195gaW2ISi_JNYkYmGyA_m0vU30m2");
+   const result=await client.from("tts_site_appearance").select("background_url,logo_url,updated_at").eq("page_key",key).maybeSingle();
+   if(result.error)throw result.error;
+   const record=result.data;
+   if(!record||!record.background_url){
+    document.documentElement.dataset.ttsBackgroundStatus="not-added";
+    console.info("TTS background NOT ADDED for "+key);
+    return;
+   }
+   const img=new Image();
+   img.onload=function(){
+    const url=record.background_url+(record.background_url.indexOf("?")>=0?"&":"?")+"v="+encodeURIComponent(record.updated_at||Date.now());
+    const hero=document.querySelector(".hero");
+    if(hero){
+     hero.style.setProperty("background-image","linear-gradient(90deg,rgba(8,25,52,.35),rgba(8,25,52,.10)),url("+JSON.stringify(url)+")","important");
+     hero.style.setProperty("background-size","cover","important");
+     hero.style.setProperty("background-position","center","important");
+     hero.style.setProperty("background-repeat","no-repeat","important");
+     hero.style.setProperty("min-height","320px","important");
+    }
+    document.body.style.setProperty("background-image","url("+JSON.stringify(url)+")","important");
+    document.body.style.setProperty("background-size","cover","important");
+    document.body.style.setProperty("background-position","center","important");
+    document.body.style.setProperty("background-attachment","fixed","important");
+    document.documentElement.dataset.ttsBackgroundStatus="added";
+    console.info("TTS background ADDED and loaded for "+key);
+   };
+   img.onerror=function(){
+    document.documentElement.dataset.ttsBackgroundStatus="image-error";
+    console.error("TTS background URL saved but image could not load for "+key,record.background_url);
+   };
+   img.src=record.background_url;
+   if(record.logo_url){
+    const hero=document.querySelector(".hero .container, .hero .wrap, .hero");
+    if(hero&&!hero.querySelector(".tts-managed-brand-logo")){
+     const logo=document.createElement("img");
+     logo.className="tts-managed-brand-logo";
+     logo.src=record.logo_url;
+     logo.alt=key+" logo";
+     logo.style.cssText="display:block;max-width:150px;max-height:90px;object-fit:contain;margin:0 auto 12px";
+     hero.insertBefore(logo,hero.firstChild);
+    }
+   }
+  }catch(error){
+   document.documentElement.dataset.ttsBackgroundStatus="error";
+   console.error("TTS background ERROR:",error);
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applySavedPageBackground,{once:true});
+ else applySavedPageBackground();
+})();
