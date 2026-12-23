@@ -1675,5 +1675,6 @@ appearanceGet("clearAppearanceBtn").addEventListener("click",async()=>{
  try{const {error}=await db.from("tts_site_appearance").delete().eq("page_key",target);if(error)throw error;await loadAppearanceSettings();$("appearanceMessage").textContent="Saved images removed for "+target+".";}
  catch(error){$("appearanceMessage").textContent="Could not remove images: "+appearanceError(error);}
 });
+</script>
 </body>
 </html>
